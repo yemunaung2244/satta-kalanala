@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="my">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#dff3ff">
+  <meta name="description" content="သတ္တသလာက ကာလာနလစက် (သဗ္ဗတောဘဒြစက်ရဲ့ မိခင်) — ၇×၇ နက္ခတ်အထွင်းစက်၊ စိုးမိုးဂြိုဟ်စနစ် နှစ်ခုနှင့် ပါဒ်အထွင်း တွက်ချက်စက်">
+  <title>သတ္တသလာက ကာလာနလစက်</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell nav">
+      <a class="brand" href="#top" id="brand-home">
+        <svg class="brand-logo" width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="9" fill="#15547b"/>
+          <g stroke="#dff3ff" stroke-width="1.35" opacity="0.92">
+            <line x1="9" y1="7" x2="9" y2="33"/><line x1="14.5" y1="7" x2="14.5" y2="33"/>
+            <line x1="20" y1="7" x2="20" y2="33"/><line x1="25.5" y1="7" x2="25.5" y2="33"/>
+            <line x1="31" y1="7" x2="31" y2="33"/>
+            <line x1="7" y1="9" x2="33" y2="9"/><line x1="7" y1="14.5" x2="33" y2="14.5"/>
+            <line x1="7" y1="20" x2="33" y2="20"/><line x1="7" y1="25.5" x2="33" y2="25.5"/>
+            <line x1="7" y1="31" x2="33" y2="31"/>
+          </g>
+          <circle cx="20" cy="20" r="3.2" fill="#f5fbff"/>
+        </svg>
+        <span>သတ္တသလာက <span class="brand-sub">ကာလာနလစက်</span></span>
+      </a>
+      <button type="button" id="open-saved-btn" class="save-chart-link">Saved (<span id="saved-count">0</span>)</button>
+    </div>
+  </header>
+
+  <main class="shell" id="top">
+    <section class="hero">
+      <svg class="hero-logo" viewBox="0 0 96 96" aria-hidden="true">
+        <rect width="96" height="96" rx="20" fill="#15547b"/>
+        <g stroke="#ccecff" stroke-width="2" opacity="0.92">
+          <line x1="20" y1="14" x2="20" y2="82"/><line x1="29.3" y1="14" x2="29.3" y2="82"/>
+          <line x1="38.6" y1="14" x2="38.6" y2="82"/><line x1="48" y1="14" x2="48" y2="82"/>
+          <line x1="57.3" y1="14" x2="57.3" y2="82"/><line x1="66.6" y1="14" x2="66.6" y2="82"/>
+          <line x1="76" y1="14" x2="76" y2="82"/>
+          <line x1="14" y1="20" x2="82" y2="20"/><line x1="14" y1="29.3" x2="82" y2="29.3"/>
+          <line x1="14" y1="38.6" x2="82" y2="38.6"/><line x1="14" y1="48" x2="82" y2="48"/>
+          <line x1="14" y1="57.3" x2="82" y2="57.3"/><line x1="14" y1="66.6" x2="82" y2="66.6"/>
+          <line x1="14" y1="76" x2="82" y2="76"/>
+        </g>
+        <circle cx="48" cy="48" r="6" fill="#f5fbff"/>
+      </svg>
+      <div>
+        <p class="eyebrow">သဗ္ဗတောဘဒြစက်ရဲ့ မိခင် · Lahiri တွက်ချက်မှု</p>
+        <h1>သတ္တသလာက ကာလာနလစက်</h1>
+        <p>ကြတ္တိကာနက္ခတ်မှ စတင်ချထားသော ၇×၇ နက္ခတ် (၂၈) လုံး အထွင်းစက်၊ ပါဒ်အထွင်း၊ ၉ ဂြိုဟ် ဝေပုံကျ စိုးမိုးစနစ် (ပထမစနစ်) နှင့် အရပ်လေးမျက်နှာ စိုးမိုးစနစ် (ဒုတိယစနစ်) တို့ကို တစ်နေရာတည်းတွင် တွက်ချက်ကြည့်ရှုနိုင်ပါသည်။</p>
+      </div>
+    </section>
+
+    <nav class="mode-tabs" aria-label="စက်တွက်ချက်မှု မီနူး">
+      <button type="button" data-tab="transit" aria-pressed="true">ကောဇာ စက်</button>
+      <button type="button" data-tab="natal" aria-pressed="false">မူလ + ကောဇာ</button>
+      <button type="button" data-tab="manual" aria-pressed="false">လက်ဖြင့်ရွေးရန်</button>
+      <button type="button" data-tab="guide" aria-pressed="false">ကျမ်းအနှစ်သာရ</button>
+    </nav>
+
+    <!-- Tab 1: Transit Mode -->
+    <section id="panel-transit">
+      <form id="transit-form" class="panel controls">
+        <h2>ကောဇာ သတ္တသလာကစက် တွက်ရန်</h2>
+        <div class="form-grid-2">
+          <label class="field">ကြည့်လိုသည့် ရက်နှင့် အချိန် (မြန်မာစံတော်ချိန်)
+            <input id="tr-datetime" type="datetime-local" step="1" required>
+          </label>
+          <label class="field">မိမိ ဇနမနက္ခတ် (ရွေးချယ်ထည့်နိုင်သည် — ၂၇ လုံးမူ)
+            <select id="tr-janma-star"></select>
+          </label>
+        </div>
+        <div class="wish-actions">
+          <button type="submit" class="janma-submit"><span aria-hidden="true">✦</span> စက်တွက်မည်</button>
+          <button type="button" id="tr-now-btn" class="akha-edit">လက်ရှိအချိန် ပြန်ကြည့်မည်</button>
+        </div>
+        <p id="tr-error" class="error-msg" role="status"></p>
+      </form>
+      <div id="transit-output" aria-live="polite"></div>
+    </section>
+
+    <!-- Tab 2: Natal + Transit Mode -->
+    <section id="panel-natal" hidden>
+      <form id="natal-form" class="panel controls">
+        <h2>မူလဇာတာ + ကောဇာ တွက်ရန်</h2>
+        <label class="field">အမည် (ဇာတာသိမ်းရန်)
+          <input id="natal-name" type="text" maxlength="80" placeholder="ဥပမာ — မောင်မောင်">
+        </label>
+        <fieldset class="janma-parts">
+          <legend>မွေးသက္ကရာဇ်</legend>
+          <label>ရက်<input id="natal-day" type="text" inputmode="numeric" maxlength="2" placeholder="DD" required></label>
+          <label>လ<input id="natal-month" type="text" inputmode="numeric" maxlength="2" placeholder="MM" required></label>
+          <label>နှစ်<input id="natal-year" type="text" inputmode="numeric" maxlength="4" placeholder="YYYY" required></label>
+        </fieldset>
+        <fieldset class="janma-parts">
+          <legend>မွေးချိန် (မြန်မာစံတော်ချိန်)</legend>
+          <label>နာရီ<input id="natal-hour" type="text" inputmode="numeric" maxlength="2" placeholder="1-12" required></label>
+          <label>မိနစ်<input id="natal-minute" type="text" inputmode="numeric" maxlength="2" placeholder="00" required></label>
+          <label>စက္ကန့်<input id="natal-second" type="text" inputmode="numeric" maxlength="2" value="00" required></label>
+          <label>AM/PM
+            <select id="natal-period" required>
+              <option value="AM">AM</option>
+              <option value="PM">PM</option>
+            </select>
+          </label>
+        </fieldset>
+        <div class="form-grid-2">
+          <label class="field">မွေးဖွားရာမြို့ ရှာရန်
+            <input id="natal-city-search" type="search" placeholder="မြန်မာ သို့မဟုတ် English">
+          </label>
+          <label class="field">မွေးဖွားရာမြို့
+            <select id="natal-city"></select>
+          </label>
+        </div>
+        <label class="field">ကောဇာ စစ်ဆေးလိုသည့် ရက်နှင့်အချိန် (မထည့်လျှင် လက်ရှိအချိန်)
+          <input id="natal-transit-dt" type="datetime-local" step="1">
+        </label>
+        <div class="wish-actions">
+          <button type="submit" class="janma-submit"><span aria-hidden="true">✦</span> မူလ + ကောဇာ တွက်မည်</button>
+          <button type="button" id="natal-save-btn" class="akha-edit">ဇာတာသိမ်းမည်</button>
+        </div>
+        <p id="natal-error" class="error-msg" role="status"></p>
+      </form>
+      <div id="natal-output" aria-live="polite"></div>
+    </section>
+
+    <!-- Tab 3: Quick Manual Mode -->
+    <section id="panel-manual" hidden>
+      <form id="manual-form" class="panel controls">
+        <h2>နက္ခတ်ကိုယ်တိုင်ရွေး၍ စစ်ဆေးရန်</h2>
+        <div class="form-grid-2">
+          <label class="field">ကောဇာ တနင်္လာစီးနက္ခတ် (၂၇ လုံးမူ)
+            <select id="man-moon-star"></select>
+          </label>
+          <label class="field">မိမိ ဇနမနက္ခတ် (၂၇ လုံးမူ)
+            <select id="man-janma-star"></select>
+          </label>
+        </div>
+        <div class="form-grid-2">
+          <label class="field">စစ်ဆေးလိုသည့် စီးနင်းဂြိုဟ်
+            <select id="man-planet"></select>
+          </label>
+          <label class="field">ဂြိုဟ်စီးနက္ခတ် (၂၈ လုံးမူ) နှင့် ပါဒ်
+            <div class="form-grid-2">
+              <select id="man-planet-star"></select>
+              <select id="man-planet-pada">
+                <option value="1">ပထမပါဒ် (၁)</option>
+                <option value="2">ဒုတိယပါဒ် (၂)</option>
+                <option value="3">တတိယပါဒ် (၃)</option>
+                <option value="4">စတုတ္ထပါဒ် (၄)</option>
+              </select>
+            </div>
+          </label>
+        </div>
+        <button type="submit" class="janma-submit"><span aria-hidden="true">✦</span> စစ်ဆေးကြည့်မည်</button>
+      </form>
+      <div id="manual-output" aria-live="polite"></div>
+    </section>
+
+    <!-- Tab 4: Complete Guide / Philosophy -->
+    <section id="panel-guide" hidden>
+      <div class="akha-overview">
+        <p class="eyebrow">ကျမ်းရင်း အနှစ်သာရနှင့် လမ်းညွှန်ချက်များ</p>
+        <h2>သတ္တသလာက ကာလာနလစက် (သဗ္ဗတောဘဒြစက်ရဲ့ မိခင်)</h2>
+        <p>ဤစက်ကို ကြတ္တိကာနက္ခတ်မှ စတင်၍ အလျားမျဉ်း ၇ ကြောင်း၊ အနံမျဉ်း ၇ ကြောင်းဖြင့် အမြဲတမ်း ပုံသေတည်ဆောက်ရသည်။ သတ္တသလာကစက်၏ အခြေခံသဘောတရားများကို ကျေညက်ပါက သတပဒီစက်၊ အံသစက်မှစ၍ သဗ္ဗတောဘဒြစက်အထိ စက်ပေါင်းများစွာကို လွယ်ကူထိရောက်စွာ အသုံးပြုနိုင်ပါသည်။</p>
+      </div>
+
+      <details class="guide-details">
+        <summary>တနင်္လာအရပ်နှင့် နေစီးရာ လောင်အရပ်</summary>
+        <p>ပူးတွဲကျမ်းအရ မူလ၊ ကောဇာ တနင်္လာစီးရာအရပ်ကို မျက်နှာမူခြင်း၊ ညာဘက်၊ ဘယ်ဘက်နှင့် ကျောဘက်တွင် ထားခြင်းတို့အလိုက် အကျိုးပေးကွဲပြားသည်။ စက်ရလဒ်တွင် တစ်မျိုးစီအတွက် မျက်နှာမူရမည့်အရပ်ကို ကြည့်နိုင်သည်။</p>
+        <p>ရေရှည် မျက်နှာမူရာ ရွေးချယ်ရာတွင် မူလ နေစီးရာနှင့် လစီးရာကို တွဲကြည့်ပြီး ဇာတာရှိ သက်ဆိုင်ရာဂြိုဟ်များ၏ အားကို ချိန်ဆရန် ကျမ်းက ဖော်ပြသည်။</p>
+      </details>
+
+      <details class="guide-details" open>
+        <summary>၁။ ကာလာနလ နှင့် သတ္တသလာက ၏ အနက်အဓိပ္ပာယ်</summary>
+        <p><strong>ကာလာနလ (အမည်မှန်)</strong> — (က) ထိတွေ့ခြင်း၊ ဆက်စပ်ပတ်သက်ခြင်းမှတစ်ဆင့် အပြုအမူနှင့် ကိုယ်ကျင့်တရားများ ပြောင်းလဲခြင်းဟု အနက်ရသည်။ (ခ) နောက်ထပ်အနက်တစ်ခုမှာ <strong>ကမ္ဘာဖျက်မီး</strong> (မြင်သာသောမီးနှင့် တငွေ့ငွေ့ အမြဲတမ်းလောင်နေသော ဇာတိမီး၊ ဇရာမီး၊ သောကမီး) ဖြစ်ပြီး ကမ္ဘာပျက်သည်အထိ တည်မည့် အကျိုးပေးများကို ဟောကြားသောစက်ဟု ဆိုလိုသည်။</p>
+        <p><strong>သတ္တ</strong> — ၇ ဂဏန်း (အလျားမျဉ်း ၇ ကြောင်း၊ အနံမျဉ်း ၇ ကြောင်း) ကို ဆိုလိုသည်။</p>
+        <p><strong>သလာက ၏ အနက် (၈) မျိုး</strong> —</p>
+        <ul>
+          <li><strong>ကျူရိုး</strong> — ကိုယ်တွင်းအပူနာနှင့် အပူသောကများကို ငြိမ်းစေသောစက်။</li>
+          <li><strong>ငြမ်း</strong> — အထက်သို့ တက်ရာတက်ကြောင်း ပြောကြားသောစက်။</li>
+          <li><strong>ထီး / အဆောက်အဦ အခြင်</strong> — မေတ္တာရိပ်၊ ဥစ္စာရိပ်၊ သီလရိပ် စသည့် ခိုလှုံရာအရိပ်များအကြောင်း ပြောကြားသောစက်။</li>
+          <li><strong>သစ်ကိုင်း</strong> — လောကက မိမိအတွက် (သို့မဟုတ်) မိမိက လောကအတွက် အရိပ်ပေးခြင်း၊ အပွင့်အသီးပေးခြင်း ရှိ/မရှိ ဝေဖန်ချိန်ဆသောစက်။</li>
+          <li><strong>ပေတံ / ဂရိုချိုးတုတ်ချောင်း</strong> — မိမိ၏ ကောင်းကံ၊ ဆိုးကံ အားလုံးကို စနစ်တကျ တိုင်းထွာနိုင်သောစက်။</li>
+          <li><strong>ကြွေစေ့</strong> — ချမ်းသာကြွယ်ဝမှုနှင့် စတော့ရှယ်ယာကဲ့သို့ ဝယ်သင့်/မဝယ်သင့် ချိန်ဆနိုင်သောစက်။</li>
+          <li><strong>အံစာတုံး</strong> — ကြွေတစ်လက် ကြက်တစ်ခုန်ဆန်သော ကံကြမ္မာကို ဖတ်ကြားနိုင်စေသောစက်။</li>
+          <li><strong>ခွဲစိတ်ဓားငယ် / လှံတံ / မြား / ဆူး နှင့် သံလှောင်အိမ် / သံတံခါး</strong> — အကိုင်အတွယ်တတ်လျှင် ဘေးကင်းပြီး မတတ်လျှင် ဘေးသင့်တတ်သည်။ ကမ္ဘာဖျက်မီး ၇ မျိုး (သျှိဝ) နှင့် ကမ္ဘာတည်မီး ၇ မျိုး (စန္ဒီ) ကို ထိန်းချုပ်ထားသော သံလှောင်အိမ်ဖြစ်၍ <strong>သျှိဝနှင့် စန္ဒီ၏ စက်</strong> (တနင်္လာကို သျှိဝ၊ တိထိကို စန္ဒီ) ဟု ခေါ်သည်။</li>
+        </ul>
+      </details>
+
+      <details class="guide-details">
+        <summary>၂။ စက်၏ အထွင်း (Vedha) နှင့် ပါဒ်အထွင်း စည်းမျဉ်း</summary>
+        <p>မျက်နှာချင်းဆိုင် တည့်တည့် ထွင်းပါသည်။ ဥပမာ — ကြတ္တိကာနက္ခတ်ပေါ် စနေစီးလျှင် မျက်နှာချင်းဆိုင်ရှိ သရဝဏ်နက္ခတ်ကို စနေက ထွင်းသည်။ <strong>ပါပဂြိုဟ်ထွင်းလျှင် မကောင်းပါ၊ သောမဂြိုဟ်ထွင်းလျှင် ကောင်းပါသည်။</strong></p>
+        <ul>
+          <li><strong>ပထမပါဒ် (၁)</strong> မှာ စီးသောဂြိုဟ်သည် တစ်ဖက်နက္ခတ်၏ <strong>စတုတ္ထပါဒ် (၄)</strong> ကို ထွင်းသည်။</li>
+          <li><strong>ဒုတိယပါဒ် (၂)</strong> မှာ စီးသောဂြိုဟ်သည် တစ်ဖက်နက္ခတ်၏ <strong>တတိယပါဒ် (၃)</strong> ကို ထွင်းသည်။</li>
+          <li><strong>တတိယပါဒ် (၃)</strong> မှာ စီးသောဂြိုဟ်သည် တစ်ဖက်နက္ခတ်၏ <strong>ဒုတိယပါဒ် (၂)</strong> ကို ထွင်းသည်။</li>
+          <li><strong>စတုတ္ထပါဒ် (၄)</strong> မှာ စီးသောဂြိုဟ်သည် တစ်ဖက်နက္ခတ်၏ <strong>ပထမပါဒ် (၁)</strong> ကို ထွင်းသည်။</li>
+        </ul>
+      </details>
+
+      <details class="guide-details">
+        <summary>၃။ စိုးမိုးဂြိုဟ် ပထမစနစ် (၉ ဂြိုဟ် ဝေပုံကျ — ဘောင်အဟော)</summary>
+        <p>ကောဇာတနင်္လာ စီးနေသောနက္ခတ်မှ စတင်၍ နက္ခတ် (၂၇) လုံးကို တနင်္ဂနွေအစ ကိတ်အဆုံး ဂြိုဟ်ကြီး (၉) လုံးအား နက္ခတ် <strong>၃ လုံးစီ</strong> ခွဲဝေပေးရသည်။ မိမိ၏ ဇနမနက္ခတ် ကျရောက်ရာ ဂြိုဟ်၏ ပုံသေအဟောကို <strong>'ဘောင်'</strong> အဖြစ် ယူ၍ ထွင်း/စီးသော ဂြိုဟ်များ၏ မိတ်/ရန်သဘောနှင့် ညှိနှိုင်းဟောရသည်။ ဤကာလတွင် စတင်လုပ်ဆောင်သော အလုပ်၏ <strong>အဆုံးသတ် အကျိုးပေး</strong>ကိုလည်း ညွှန်ပြသည်။</p>
+        <div class="table-scroll" id="guide-sys1-table"></div>
+      </details>
+
+      <details class="guide-details">
+        <summary>၄။ စိုးမိုးဂြိုဟ် ဒုတိယစနစ် (အရပ်လေးမျက်နှာ နှင့် စိတ်/ရုပ် ခွဲခြားချက်)</summary>
+        <p>အရပ်လေးမျက်နှာ စိုးမိုးဂြိုဟ် (ဗုဒ္ဓဟူး၊ တနင်္လာ၊ စနေ၊ ကြာသပတေး) ၄ လုံးသည် <strong>စိတ်ပိုင်း / နာမ်ပိုင်း (ယောနိသော မနသိကာရ)</strong> ကို အုပ်ချုပ်ပြီး၊ <strong>တနင်္ဂနွေ၊ အင်္ဂါ၊ သောကြာ</strong> တို့သည် <strong>ရုပ်ဝတ္ထုပိုင်း</strong>ကို ဖော်ဆောင်သည်။ <strong>ရာဟု</strong>သည် ရုပ်နှင့်နာမ်ကို ကူးလူးချိတ်ဆက်ပေးပြီး <strong>ကိတ်</strong>သည် နှစ်ပိုင်းလုံးမှ လွတ်မြောက်မှုကို ပြသည်။</p>
+        <div class="table-scroll" id="guide-sys2-table"></div>
+      </details>
+
+      <details class="guide-details">
+        <summary>၅။ အသုံးပြုပုံ မှတ်ချက်နှင့် အချုပ်အနှောင်မှ လွတ်မြောက်ရေး အစီအရင်</summary>
+        <ul>
+          <li><strong>ဓာတ်တည်ယူခြင်း</strong> — ကာလာနလ အမည်ပါသော စက်များကို ပေါ့တန်တန် မကိုင်တွယ်ဘဲ စက်၏ ညွှန်ကြားမှုကို စွဲစွဲမြဲမြဲ လိုက်နာ၍ ဓာတ်တည်ယူမှသာ အစွမ်းထက်မြက်သည်။</li>
+          <li><strong>အကုသိုလ် / ကုသိုလ် မှတ်တမ်း</strong> — စနေထွင်းခံထားရသော နက္ခတ်ပေါ် စန်းစီးချိန်တွင် အကုသိုလ်ပြုမိပါက စနေက စနစ်တကျ မှတ်တမ်းယူ၍ သံလှောင်အိမ်/သံတံခါး အကျိုးပေးတတ်ပြီး၊ ကုသိုလ်ပြုပါက ကောင်းမွန်သော အကျိုးပေးများ ပြန်လည်ပေးအပ်သည်။</li>
+          <li><strong>အချုပ်အနှောင်မှ လွတ်မြောက်ရေး ယတြာ</strong> — ပထမစနစ်အရ ဇနမနက္ခတ်သည် <strong>တနင်္လာ၊ ဗုဒ္ဓဟူး၊ ကြာသပတေး၊ သောကြာ</strong> စိုးမိုးနယ်ပယ်ထဲ ရောက်နေချိန်တွင် ကောဇာတနင်္လာဂြိုဟ် စီးထားသော အရပ်မျက်နှာသို့ မျက်နှာမူ၍ သျှိဝနှင့် စန္ဒီကို ပူဇော်ပြီး စနေဂြိုဟ်ကို မေတ္တာပို့ ဆုတောင်းရန် ကျမ်းတွင် ညွှန်ပြထားသည်။</li>
+        </ul>
+      </details>
+    </section>
+
+    <p class="footer-note">သတ္တသလာက ကာလာနလစက် · မြန်မာစံတော်ချိန် (UTC+6:30) · Lahiri Sidereal Approximation (Standalone Web App)</p>
+  </main>
+
+  <!-- Nakshatra Click Detail Dialog -->
+  <dialog id="star-dialog" aria-labelledby="star-dialog-title">
+    <div class="dialog-head">
+      <h2 id="star-dialog-title"></h2>
+      <form method="dialog"><button type="submit" class="dialog-close" autofocus>ပိတ်မည်</button></form>
+    </div>
+    <div id="star-dialog-body"></div>
+  </dialog>
+
+  <!-- Saved Charts Dialog -->
+  <dialog id="saved-dialog" aria-labelledby="saved-dialog-title">
+    <div class="dialog-head">
+      <h2 id="saved-dialog-title">သိမ်းထားသော ဇာတာများ</h2>
+      <form method="dialog"><button type="submit" class="dialog-close" autofocus>ပိတ်မည်</button></form>
+    </div>
+    <div id="saved-dialog-body"></div>
+  </dialog>
+</body>
+</html>
