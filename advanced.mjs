@@ -105,6 +105,29 @@ export function renderChakraChart(id, relations, tithi = null) {
   </svg>`;
 }
 
+export function renderAdvancedReading(selected, positions, comparison = '', motion = '') {
+  const relations = advancedRelations(selected.id);
+  const paired = comparison === '' ? null : relations.find(item => item.star.id === Number(comparison));
+  const crossing = crossingStars[selected.id];
+  const weights = motion === 'retrograde' ? ['အားကြီး', 'အလယ်အလတ်', 'အားနည်း'] : ['အားနည်း', 'အလယ်အလတ်', 'အားကြီး'];
+  return `
+    <article class="entry">
+      <h3>${selected.name} · ${DIRECTIONS[selected.dir].name}</h3>
+      ${renderChakraChart(selected.id, relations)}
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th scope="col">အထွင်း</th><th scope="col">နက္ခတ်</th><th scope="col">ပရိယဒဏ္ဍ</th>${motion ? '<th scope="col">ဂြိုဟ်အထွင်းအား</th>' : ''}</tr></thead>
+        <tbody>${relations.map(({ star, kind, barrier }, index) => `<tr><th scope="row">${kind}</th><td>${star.name}</td><td>${barrier}</td>${motion ? `<td>${weights[index]}</td>` : ''}</tr>`).join('')}</tbody>
+      </table></div>
+      ${comparison === '' ? '' : `<p class="reading-box">${paired ? `${paired.star.name} · ${paired.kind} အထွင်း · ${paired.barrier} ပရိယဒဏ္ဍ` : 'ရွေးထားသော နက္ခတ်နှစ်လုံးတွင် ဤစက်အရ တိုက်ရိုက်အထွင်း မတွေ့ပါ။'}</p>`}
+    </article>
+    <article class="entry">
+      <h3>ပရိယဒဏ္ဍအရ ခရီးအရပ်</h3>
+      <p>ဤနက္ခတ်ကို အခြေခံလျှင် ကျမ်းပါ အရပ်တွဲမှာ <strong>${travel[selected.dir]}</strong> ဖြစ်ပါတယ်။</p>
+      ${crossing ? `<p>စန်းဤနက္ခတ်စီးချိန်တွင် ${DIRECTIONS[crossing].name}သို့ ပရိယဒဏ္ဍကျော်သွားနိုင်သည်ဟု ကျမ်းတွင် ဖော်ပြထားပါတယ်။</p>` : ''}
+      ${positions ? `<p>ကြာသပတေး · ${positions.jupiter.star28.name} · ${jupiterStars.has(positions.jupiter.idx28) ? 'ကျမ်းပါ ပရိယဒဏ္ဍနှစ်ခု ကင်းလွတ်နက္ခတ် ၈ လုံးတွင် ပါဝင်' : 'ကျမ်းပါ ကင်းလွတ်နက္ခတ် ၈ လုံး စာရင်းပြင်ပ'}</p>` : ''}
+    </article>`;
+}
+
 export function initAdvanced() {
   const form = document.getElementById('advanced-form');
   const { basis, star, instant, comparison, motion } = form.elements;
@@ -128,26 +151,7 @@ export function initAdvanced() {
     try {
       const positions = basis.value === 'manual' ? null : calculatePlanetaryPositions(myanmarInstant(instant.value)).positions;
       const selected = positions ? positions[basis.value].star28 : NAKSHATRAS_28[Number(star.value)];
-      const relations = advancedRelations(selected.id);
-      const paired = comparison.value === '' ? null : relations.find(item => item.star.id === Number(comparison.value));
-      const crossing = crossingStars[selected.id];
-      const weights = motion.value === 'retrograde' ? ['အားကြီး', 'အလယ်အလတ်', 'အားနည်း'] : ['အားနည်း', 'အလယ်အလတ်', 'အားကြီး'];
-      output.innerHTML = `
-        <article class="entry">
-          <h3>${selected.name} · ${DIRECTIONS[selected.dir].name}</h3>
-          ${renderChakraChart(selected.id, relations)}
-          <div class="table-scroll"><table class="data-table">
-            <thead><tr><th scope="col">အထွင်း</th><th scope="col">နက္ခတ်</th><th scope="col">ပရိယဒဏ္ဍ</th>${motion.value ? '<th scope="col">ဂြိုဟ်အထွင်းအား</th>' : ''}</tr></thead>
-            <tbody>${relations.map(({ star, kind, barrier }, index) => `<tr><th scope="row">${kind}</th><td>${star.name}</td><td>${barrier}</td>${motion.value ? `<td>${weights[index]}</td>` : ''}</tr>`).join('')}</tbody>
-          </table></div>
-          ${comparison.value === '' ? '' : `<p class="reading-box">${paired ? `${paired.star.name} · ${paired.kind} အထွင်း · ${paired.barrier} ပရိယဒဏ္ဍ` : 'ရွေးထားသော နက္ခတ်နှစ်လုံးတွင် ဤစက်အရ တိုက်ရိုက်အထွင်း မတွေ့ပါ။'}</p>`}
-        </article>
-        <article class="entry">
-          <h3>ပရိယဒဏ္ဍအရ ခရီးအရပ်</h3>
-          <p>ဤနက္ခတ်ကို အခြေခံလျှင် ကျမ်းပါ အရပ်တွဲမှာ <strong>${travel[selected.dir]}</strong> ဖြစ်ပါတယ်။</p>
-          ${crossing ? `<p>စန်းဤနက္ခတ်စီးချိန်တွင် ${DIRECTIONS[crossing].name}သို့ ပရိယဒဏ္ဍကျော်သွားနိုင်သည်ဟု ကျမ်းတွင် ဖော်ပြထားပါတယ်။</p>` : ''}
-          ${positions ? `<p>ကောဇာ ကြာသပတေး · ${positions.jupiter.star28.name} · ${jupiterStars.has(positions.jupiter.idx28) ? 'ကျမ်းပါ ပရိယဒဏ္ဍနှစ်ခု ကင်းလွတ်နက္ခတ် ၈ လုံးတွင် ပါဝင်' : 'ကျမ်းပါ ကင်းလွတ်နက္ခတ် ၈ လုံး စာရင်းပြင်ပ'}</p>` : ''}
-        </article>`;
+      output.innerHTML = renderAdvancedReading(selected, positions, comparison.value, motion.value);
     } catch {
       output.replaceChildren();
       error.textContent = 'ရက်စွဲနှင့် အချိန်ကို ပြန်စစ်ပါ။';

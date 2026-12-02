@@ -1,5 +1,5 @@
-import { initTithiChakra } from './tithi-chakra.mjs';
-import { initAdvanced } from './advanced.mjs';
+import { initTithiChakra, renderTithiReading } from './tithi-chakra.mjs';
+import { initAdvanced, renderAdvancedReading } from './advanced.mjs';
 import {
   NAKSHATRAS_28,
   NAKSHATRAS_27,
@@ -18,7 +18,8 @@ import {
   formatMyanmarDisplay,
   myanmarInstant,
   buildMyanmarInstantFromParts,
-  calculatePlanetaryPositions
+  calculatePlanetaryPositions,
+  tithiNumber
 } from './ephemeris.mjs';
 import { electionSnapshot, electionStars } from './election.mjs';
 import {
@@ -32,6 +33,13 @@ import {
   formatShortTimeMMT
 } from './rahu-directions.mjs';
 import { CITIES } from './cities.mjs';
+
+const machineNames = {
+  natal: 'သတ္တသလာက ကာလာနလစက်',
+  advanced: 'အဆင့်မြင့် သတ္တသလာက ကာလာနလစက်',
+  tithi: 'တီထိသတ္တသလာက ကာလာနလစက်'
+};
+let selectedMachine = 'natal';
 
 const STORAGE_KEY = 'satta_salaka_saved_v1';
 const PADA_NAMES = ['', 'ပထမပါဒ် (၁)', 'ဒုတိယပါဒ် (၂)', 'တတိယပါဒ် (၃)', 'စတုတ္ထပါဒ် (၄)'];
@@ -695,13 +703,9 @@ function renderSavedDialog() {
 
 // ---------- TAB NAVIGATION ----------
 function switchTab(tabName) {
-  const modes = document.querySelector('.mode-tabs');
   document.getElementById('machine-toolbar').hidden = tabName === 'home';
-  modes.hidden = !['transit', 'natal', 'manual'].includes(tabName);
-  modes.querySelectorAll('[data-tab]').forEach(btn => {
-    btn.setAttribute('aria-pressed', String(btn.dataset.tab === tabName));
-  });
-  ['home', 'transit', 'natal', 'rahu', 'manual', 'advanced', 'tithi', 'guide'].forEach(name => {
+  document.getElementById('machine-home-header').hidden = tabName !== 'home';
+  ['home', 'transit', 'natal', 'rahu', 'manual', 'advanced', 'tithi', 'guide', 'result'].forEach(name => {
     document.getElementById(`panel-${name}`).hidden = name !== tabName;
   });
 }
@@ -969,6 +973,11 @@ function runManualCheck() {
 function init() {
   initAdvanced();
   initTithiChakra();
+  for (const machine of ['advanced', 'tithi']) {
+    document.getElementById(`${machine}-result-guide`).append(
+      ...document.querySelectorAll(`#panel-${machine} > details`)
+    );
+  }
   // Populate selects
   const star27Options = NAKSHATRAS_27.map(s => `<option value="${s.idx27}">${myanmarDigits(s.idx27 + 1)}. ${esc(s.name)}</option>`).join('');
   const star28Options = NAKSHATRAS_28.map(s => `<option value="${s.id}">${myanmarDigits(s.id + 1)}. ${esc(s.name)}</option>`).join('');
@@ -997,24 +1006,25 @@ function init() {
   renderCities();
   document.getElementById('natal-city-search').addEventListener('input', e => renderCities(e.target.value));
 
+  const inputTitle = document.getElementById('natal-input-title');
+  inputTitle.tabIndex = -1;
+  function openInput() {
+    inputTitle.textContent = machineNames[selectedMachine] + ' · အချက်အလက်ထည့်ရန်';
+    switchTab('natal');
+    inputTitle.focus();
+    window.scrollTo(0, 0);
+  }
   document.querySelectorAll('[data-open-panel]').forEach(button => {
     button.addEventListener('click', () => {
-      switchTab(button.dataset.openPanel);
-      document.getElementById('brand-home').focus();
+      selectedMachine = button.dataset.openPanel;
+      openInput();
     });
   });
+  document.getElementById('edit-machine-input').addEventListener('click', openInput);
   document.getElementById('brand-home').addEventListener('click', () => {
-    const panel = [...document.querySelectorAll('[data-open-panel]')].find(button => !document.getElementById(`panel-${button.dataset.openPanel}`).hidden);
     switchTab('home');
-    (panel ?? document.querySelector('[data-open-panel]')).focus();
-  });
-
-  // Tab clicks
-  document.querySelectorAll('.mode-tabs [data-tab]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      switchTab(btn.dataset.tab);
-      if (btn.dataset.tab === 'manual') runManualCheck();
-    });
+    document.querySelector(`[data-open-panel="${selectedMachine}"]`).focus();
+    window.scrollTo(0, 0);
   });
 
   // Rahu Directions Form
@@ -1088,8 +1098,46 @@ function init() {
       const profileName = document.getElementById('natal-name').value.trim();
 
       const out = document.getElementById('natal-output');
-      out.innerHTML = renderFullReport({ transitData, natalData, profileName });
-      attachChakraClickHandlers(out);
+      const birthMoon = natalData.positions.moon;
+      const birthSummary = `
+        <article class="entry is-highlight">
+          <h3>ဇနမနက္ခတ် · ${esc(birthMoon.star27.name)} · ${esc(PADA_NAMES[birthMoon.pada27])}</h3>
+          <p>${esc(formatMyanmarDisplay(birthInstant))} · ${esc(CITIES[Number(citySelect.value)]?.[0] ?? '')}${profileName ? ' · ' + esc(profileName) : ''}</p>
+          <p>နက္ခတ် ၂၈ လုံးမူ · ${esc(birthMoon.star28.name)} · ${esc(PADA_NAMES[birthMoon.pada28])}</p>
+        </article>`;
+      if (selectedMachine === 'natal') {
+        const natalRows = PLANETS.map(planet => {
+          const position = natalData.positions[planet.id];
+          return `<tr><th scope="row">${esc(planet.name)}</th><td>${esc(position.star28.name)}</td><td>${esc(PADA_NAMES[position.pada28])}</td><td>${esc(position.dms)}</td></tr>`;
+        }).join('');
+        out.innerHTML = birthSummary + `
+          <article class="entry">
+            <h3>မူလဇာတာ ဂြိုဟ်စီးနက္ခတ်</h3>
+            <div class="table-scroll"><table class="data-table">
+              <thead><tr><th scope="col">ဂြိုဟ်</th><th scope="col">နက္ခတ်</th><th scope="col">ပါဒ်</th><th scope="col">တည်နေရာ</th></tr></thead>
+              <tbody>${natalRows}</tbody>
+            </table></div>
+          </article>` + renderFullReport({ transitData, natalData, profileName });
+        attachChakraClickHandlers(out);
+      } else {
+        const reports = [[natalData, 'မူလ'], [transitData, 'ကောဇာ']];
+        out.innerHTML = birthSummary + reports.map(([data, label]) => {
+          const positions = data.positions;
+          const report = selectedMachine === 'tithi'
+            ? renderTithiReading(tithiNumber(positions), positions.moon.star28)
+            : `<h4>လစီးနက္ခတ်</h4>${renderAdvancedReading(positions.moon.star28, positions)}
+               <h4>နေစီးနက္ခတ်</h4>${renderAdvancedReading(positions.sun.star28, positions)}`;
+          return `<section class="advanced-output"><h3>${label} · ${esc(formatMyanmarDisplay(data.instant))}</h3>${report}</section>`;
+        }).join('');
+      }
+      for (const machine of ['advanced', 'tithi']) {
+        document.getElementById(`${machine}-result-guide`).hidden = selectedMachine !== machine;
+      }
+      const title = document.getElementById('machine-result-title');
+      title.textContent = machineNames[selectedMachine] + ' · ရလဒ်';
+      switchTab('result');
+      title.focus();
+      window.scrollTo(0, 0);
     } catch (err) {
       errEl.textContent = err.message || 'မွေးသက္ကရာဇ်/အချိန်ကို ပြန်စစ်ပါ။';
     }

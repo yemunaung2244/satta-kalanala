@@ -11,20 +11,18 @@
 </head>
 <body>
   <main class="shell" id="top">
+    <header id="machine-home-header" class="machine-home-header">
+      <h1>သတ္တသလာက ကာလာနလစက်</h1>
+    </header>
     <nav id="panel-home" class="machine-menu" aria-label="စက်ရွေးရန်">
-      <button type="button" data-open-panel="transit">သတ္တသလာက ကာလာနလစက်</button>
+      <button type="button" data-open-panel="natal">သတ္တသလာက ကာလာနလစက်</button>
       <button type="button" data-open-panel="advanced">အဆင့်မြင့် သတ္တသလာက ကာလာနလစက်</button>
       <button type="button" data-open-panel="tithi">တီထိသတ္တသလာက ကာလာနလစက်</button>
     </nav>
 
     <div id="machine-toolbar" hidden>
       <button type="button" id="brand-home" class="save-chart-link">ပင်မ</button>
-      <nav class="mode-tabs" aria-label="သတ္တသလာကစက် တွက်နည်း" hidden>
-        <button type="button" data-tab="transit" aria-pressed="true">ကောဇာ</button>
-        <button type="button" data-tab="natal" aria-pressed="false">မူလ + ကောဇာ</button>
-        <button type="button" data-tab="manual" aria-pressed="false">လက်ဖြင့်ရွေးရန်</button>
-        <button type="button" id="open-saved-btn" class="save-chart-link">သိမ်းထားသောစက် (<span id="saved-count">0</span>)</button>
-      </nav>
+      <button type="button" id="open-saved-btn" class="save-chart-link">သိမ်းထားသောစက် (<span id="saved-count">0</span>)</button>
     </div>
 
     <!-- Tab 1: Transit Mode -->
@@ -51,8 +49,8 @@
     <!-- Tab 2: Natal + Transit Mode -->
     <section id="panel-natal" hidden>
       <form id="natal-form" class="panel controls">
-        <h2>မူလဇာတာ + ကောဇာ တွက်ရန်</h2>
-        <label class="field">အမည် (ဇာတာသိမ်းရန်)
+        <h2 id="natal-input-title">အချက်အလက်ထည့်ရန်</h2>
+        <label class="field">အမည် (မထည့်လည်းရသည်)
           <input id="natal-name" type="text" maxlength="80" placeholder="ဥပမာ — မောင်မောင်">
         </label>
         <fieldset class="janma-parts">
@@ -85,12 +83,21 @@
           <input id="natal-transit-dt" type="datetime-local" step="1">
         </label>
         <div class="wish-actions">
-          <button type="submit" class="janma-submit"><span aria-hidden="true">✦</span> မူလ + ကောဇာ တွက်မည်</button>
+          <button type="submit" class="janma-submit"><span aria-hidden="true">✦</span> စက်တွက်မည်</button>
           <button type="button" id="natal-save-btn" class="akha-edit">ဇာတာသိမ်းမည်</button>
         </div>
         <p id="natal-error" class="error-msg" role="status"></p>
       </form>
+    </section>
+
+    <section id="panel-result" hidden>
+      <div class="machine-result-heading">
+        <h2 id="machine-result-title" tabindex="-1">စက်ရလဒ်</h2>
+        <button type="button" id="edit-machine-input" class="akha-edit">အချက်အလက် ပြင်ရန်</button>
+      </div>
       <div id="natal-output" aria-live="polite"></div>
+      <div id="advanced-result-guide" hidden></div>
+      <div id="tithi-result-guide" hidden></div>
     </section>
 
     <!-- Tab 3: Rahu Directions (Satta Salaka Rahu + 4 Standalone Divisions + Separate Month/Weekday System) -->

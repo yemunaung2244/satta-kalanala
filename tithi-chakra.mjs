@@ -36,6 +36,23 @@ export function tithiChakra(number) {
   };
 }
 
+export function renderTithiReading(selected, compareStar) {
+  const result = tithiChakra(selected);
+  const contact = result.relations.find(relation => relation.star.id === compareStar?.id);
+  return `
+    <article class="entry">
+      <h3>${tithiLabel(selected)} · ${result.ruler.name} စိုးမိုး</h3>
+      <p>${result.group[0]}တီထိ · ${result.group[1]}ဓာတ်${result.star ? ' · ' + result.star.name + ' · ' + DIRECTIONS[result.star.dir].name : ' · ပရိယဒဏ္ဍထောင့်တီထိ'}</p>
+      ${renderChakraChart(result.star?.id ?? null, result.relations, { labels, selected })}
+      ${result.cornerPartner ? `<p class="reading-box">ကျမ်းအရ ထောင့်ဖြတ်မျဉ်းတစ်ကြောင်းပေါ်ရှိ ${tithiLabel(result.cornerPartner)} နှင့် တွဲသည်။ ဤထောင့်တီထိတွင် နက္ခတ်တွဲဖက်နှင့် အရပ် သတ်မှတ်မထားပါ။</p>` : `
+        <div class="table-scroll"><table class="data-table">
+          <thead><tr><th scope="col">အထွင်း</th><th scope="col">တီထိ</th><th scope="col">တွဲဖက်နက္ခတ်</th><th scope="col">ပရိယဒဏ္ဍ</th></tr></thead>
+          <tbody>${result.relations.map(row => `<tr><th scope="row">${row.kind}</th><td>${tithiLabel(row.number)}</td><td>${row.star.name}</td><td>${row.barrier}</td></tr>`).join('')}</tbody>
+        </table></div>`}
+      ${compareStar ? `<p class="reading-box">${compareStar.name} · ${result.star?.id === compareStar.id ? 'တီထိနှင့် နက္ခတ် တိုက်ဆိုင်' : contact ? contact.kind + ' အထွင်း · ' + contact.barrier : 'တိုက်ရိုက် အထွင်းမတွေ့'}</p>` : ''}
+    </article>`;
+}
+
 export function initTithiChakra() {
   const form = document.getElementById('tithi-form');
   const { method, instant, number, compare } = form.elements;
@@ -58,21 +75,8 @@ export function initTithiChakra() {
     try {
       const positions = method.value === 'auto' ? calculatePlanetaryPositions(myanmarInstant(instant.value)).positions : null;
       const selected = positions ? tithiNumber(positions) : Number(number.value);
-      const result = tithiChakra(selected);
       const compareStar = compare.value === '' ? positions?.moon.star28 : NAKSHATRAS_28[Number(compare.value)];
-      const contact = result.relations.find(relation => relation.star.id === compareStar?.id);
-      output.innerHTML = `
-        <article class="entry">
-          <h3>${tithiLabel(selected)} · ${result.ruler.name} စိုးမိုး</h3>
-          <p>${result.group[0]}တီထိ · ${result.group[1]}ဓာတ်${result.star ? ' · ' + result.star.name + ' · ' + DIRECTIONS[result.star.dir].name : ' · ပရိယဒဏ္ဍထောင့်တီထိ'}</p>
-          ${renderChakraChart(result.star?.id ?? null, result.relations, { labels, selected })}
-          ${result.cornerPartner ? `<p class="reading-box">ကျမ်းအရ ထောင့်ဖြတ်မျဉ်းတစ်ကြောင်းပေါ်ရှိ ${tithiLabel(result.cornerPartner)} နှင့် တွဲသည်။ ဤထောင့်တီထိတွင် နက္ခတ်တွဲဖက်နှင့် အရပ် သတ်မှတ်မထားပါ။</p>` : `
-            <div class="table-scroll"><table class="data-table">
-              <thead><tr><th scope="col">အထွင်း</th><th scope="col">တီထိ</th><th scope="col">တွဲဖက်နက္ခတ်</th><th scope="col">ပရိယဒဏ္ဍ</th></tr></thead>
-              <tbody>${result.relations.map(row => `<tr><th scope="row">${row.kind}</th><td>${tithiLabel(row.number)}</td><td>${row.star.name}</td><td>${row.barrier}</td></tr>`).join('')}</tbody>
-            </table></div>`}
-          ${compareStar ? `<p class="reading-box">${compareStar.name} · ${result.star?.id === compareStar.id ? 'တီထိနှင့် နက္ခတ် တိုက်ဆိုင်' : contact ? contact.kind + ' အထွင်း · ' + contact.barrier : 'တိုက်ရိုက် အထွင်းမတွေ့'}</p>` : ''}
-        </article>`;
+      output.innerHTML = renderTithiReading(selected, compareStar);
     } catch {
       output.replaceChildren();
       error.textContent = 'ရက်စွဲနှင့် အချိန်ကို ပြန်စစ်ပါ။';
