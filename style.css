@@ -667,7 +667,7 @@ dialog::backdrop { background: rgba(20, 46, 69, 0.45); backdrop-filter: blur(2px
 
 .machine-menu {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
   padding-block: clamp(20px, 6vw, 64px);
 }

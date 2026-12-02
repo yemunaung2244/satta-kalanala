@@ -35,7 +35,8 @@ import { CITIES } from './cities.mjs';
 const machineNames = {
   natal: 'သတ္တသလာက ကာလာနလစက်',
   advanced: 'အဆင့်မြင့် သတ္တသလာက ကာလာနလစက်',
-  tithi: 'တီထိသတ္တသလာက ကာလာနလစက်'
+  tithi: 'တီထိသတ္တသလာက ကာလာနလစက်',
+  rahu: 'သတ္တသလာကရဲ့ ရာဟု'
 };
 let selectedMachine = 'natal';
 
@@ -987,7 +988,7 @@ function init() {
   inputTitle.tabIndex = -1;
   function openInput() {
     inputTitle.textContent = machineNames[selectedMachine] + ' · အချက်အလက်ထည့်ရန်';
-    document.getElementById('transit-city-field').hidden = selectedMachine !== 'natal';
+    document.getElementById('transit-city-field').hidden = selectedMachine !== 'rahu';
     switchTab('natal');
     inputTitle.focus();
     window.scrollTo(0, 0);
@@ -1082,15 +1083,13 @@ function init() {
               <thead><tr><th scope="col">ဂြိုဟ်</th><th scope="col">နက္ခတ်</th><th scope="col">ပါဒ်</th><th scope="col">တည်နေရာ</th></tr></thead>
               <tbody>${natalRows}</tbody>
             </table></div>
-          </article>` + renderFullReport({ transitData, natalData, profileName }) + `
-          <details class="guide-details">
-            <summary>ရာဟု အရပ်မျက်နှာ</summary>
-            ${renderRahuReport({
-              transitData, natalData,
-              city: CITIES[Number(transitCity.value || citySelect.value)] ?? CITIES[0]
-            })}
-          </details>`;
+          </article>` + renderFullReport({ transitData, natalData, profileName });
         attachChakraClickHandlers(out);
+      } else if (selectedMachine === 'rahu') {
+        out.innerHTML = birthSummary + renderRahuReport({
+          transitData, natalData,
+          city: CITIES[Number(transitCity.value || citySelect.value)] ?? CITIES[0]
+        });
       } else {
         const reports = [[natalData, 'မူလ'], [transitData, 'ကောဇာ']];
         out.innerHTML = birthSummary + reports.map(([data, label]) => {
