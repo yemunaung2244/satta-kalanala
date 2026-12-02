@@ -695,7 +695,10 @@ function renderSavedDialog() {
 
 // ---------- TAB NAVIGATION ----------
 function switchTab(tabName) {
-  document.querySelectorAll('.mode-tabs button').forEach(btn => {
+  const modes = document.querySelector('.mode-tabs');
+  document.getElementById('machine-toolbar').hidden = tabName === 'home';
+  modes.hidden = !['transit', 'natal', 'manual'].includes(tabName);
+  modes.querySelectorAll('[data-tab]').forEach(btn => {
     btn.setAttribute('aria-pressed', String(btn.dataset.tab === tabName));
   });
   ['home', 'transit', 'natal', 'rahu', 'manual', 'advanced', 'tithi', 'guide'].forEach(name => {
@@ -997,17 +1000,20 @@ function init() {
   document.querySelectorAll('[data-open-panel]').forEach(button => {
     button.addEventListener('click', () => {
       switchTab(button.dataset.openPanel);
-      document.querySelector(`.mode-tabs [data-tab="${button.dataset.openPanel}"]`).focus();
+      document.getElementById('brand-home').focus();
     });
   });
-  document.getElementById('brand-home').addEventListener('click', () => switchTab('home'));
+  document.getElementById('brand-home').addEventListener('click', () => {
+    const panel = [...document.querySelectorAll('[data-open-panel]')].find(button => !document.getElementById(`panel-${button.dataset.openPanel}`).hidden);
+    switchTab('home');
+    (panel ?? document.querySelector('[data-open-panel]')).focus();
+  });
 
   // Tab clicks
-  document.querySelectorAll('.mode-tabs button').forEach(btn => {
+  document.querySelectorAll('.mode-tabs [data-tab]').forEach(btn => {
     btn.addEventListener('click', () => {
       switchTab(btn.dataset.tab);
       if (btn.dataset.tab === 'manual') runManualCheck();
-      if (btn.dataset.tab === 'rahu') renderRahuDirectionsTab();
     });
   });
 
