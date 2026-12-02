@@ -1,3 +1,4 @@
+import { tithiNumber } from './ephemeris.mjs';
 import { NAKSHATRAS_28, PLANETS, vedhaPada } from './satta-data.mjs';
 
 // The eleven stars are listed in the same order as the supplied reference.
@@ -5,9 +6,8 @@ export const electionStars = [4, 12, 18, 9, 16, 27, 3, 14, 11, 20, 26]
   .map(id => NAKSHATRAS_28[id]);
 
 export function electionSnapshot(positions) {
-  const { sun, moon } = positions;
-  const elongation = (moon.longitude - sun.longitude + 360) % 360;
-  const tithi = Math.floor(elongation / 12) + 1;
+  const { moon } = positions;
+  const tithi = tithiNumber(positions);
   const contacts = PLANETS.filter(planet => planet.id !== 'moon').flatMap(planet => {
     const position = positions[planet.id];
     if (!position) return [];

@@ -164,3 +164,8 @@ export function calculatePlanetaryPositions(instant) {
     positions
   };
 }
+
+// One tithi spans 12 degrees of the Moon's elongation from the Sun.
+export function tithiNumber({ sun, moon }) {
+  return Math.floor(((moon.longitude - sun.longitude + 360) % 360) / 12) + 1;
+}

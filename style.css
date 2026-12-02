@@ -129,7 +129,7 @@ h1, h2, h3, h4 { line-height: 1.5; }
 /* Mode Tabs (MinAstro .suriya-reading-tabs) */
 .mode-tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
   margin-block: 16px 20px;
 }
@@ -640,3 +640,27 @@ dialog::backdrop { background: rgba(20, 46, 69, 0.45); backdrop-filter: blur(2px
 @media (pointer: coarse) {
   input:not([type=radio]), select { font-size: 16px; }
 }
+
+#main-menu-title { margin-top: 22px; font-size: 1.15rem; }
+.mode-tabs button[data-tab="advanced"] { border-color: #5595ba; font-weight: 800; }
+.advanced-output { display: grid; gap: 12px; margin-block: 14px; }
+.advanced-chart { display: block; width: 100%; max-width: 570px; margin: 8px auto; color: var(--ink); }
+.advanced-lattice { fill: none; stroke: #94b6cc; stroke-width: .85; }
+.advanced-chart .barrier { stroke-width: 2.5; stroke-dasharray: 5 3; }
+.advanced-chart .mental { stroke: #663b93; }
+.advanced-chart .physical { stroke: #9d4c22; }
+.advanced-chart .advanced-ray { stroke-width: 2.5; }
+.advanced-chart .ray-0 { stroke: #166453; }
+.advanced-chart .ray-1 { stroke: #1d4ed8; }
+.advanced-chart .ray-2 { stroke: #ae375d; }
+.advanced-chart text { font-size: 11px; fill: currentColor; }
+.advanced-chart .barrier-labels text, .advanced-chart .advanced-compass text { font-size: 13px; font-weight: 750; }
+.advanced-chart circle { fill: #fff; stroke: #456b84; }
+.advanced-chart .selected-star circle, .advanced-chart .related-star circle { fill: #15547b; }
+.advanced-chart .selected-star text, .advanced-chart .related-star text { font-weight: 800; }
+#panel-home .entry { display: flex; flex-direction: column; align-items: start; }
+#panel-home p { margin-bottom: 12px; }
+.home-open { margin-top: auto; min-height: 44px; padding: 8px 12px; border: 1px solid #15547b; border-radius: 9px; background: #fff; color: #15547b; font-weight: 750; }
+.is-highlight .home-open { background: #15547b; color: white; }
+
+.advanced-chart .active-tithi { fill: #15547b; paint-order: stroke; stroke: #cceaff; stroke-width: 5px; }

@@ -54,15 +54,43 @@
       </div>
     </section>
 
-    <nav class="mode-tabs" aria-label="စက်တွက်ချက်မှု မီနူး">
-      <button type="button" data-tab="transit" aria-pressed="true">ကောဇာ စက်</button>
+    <h2 id="main-menu-title">စက်တွက်ချက်မှု မီနူး</h2>
+    <nav class="mode-tabs" aria-labelledby="main-menu-title">
+      <button type="button" data-tab="home" aria-pressed="true">ပင်မ</button>
+      <button type="button" data-tab="transit" aria-pressed="false">ကောဇာ စက်</button>
       <button type="button" data-tab="natal" aria-pressed="false">မူလ + ကောဇာ</button>
+      <button type="button" data-tab="rahu" aria-pressed="false">ရာဟု အရပ်မျက်နှာ</button>
       <button type="button" data-tab="manual" aria-pressed="false">လက်ဖြင့်ရွေးရန်</button>
+      <button type="button" data-tab="advanced" aria-pressed="false">အဆင့်မြင့် သတ္တသလာကစက်</button>
+      <button type="button" data-tab="tithi" aria-pressed="false">တီထိသတ္တသလာကစက်</button>
       <button type="button" data-tab="guide" aria-pressed="false">ကျမ်းအနှစ်သာရ</button>
     </nav>
 
+    <section id="panel-home" class="cards-3" aria-label="ပင်မ စက်ရွေးချယ်မှု">
+      <article class="entry is-highlight">
+        <h3>တီထိသတ္တသလာကစက်</h3>
+        <p>တီထိ ၃၀ လုံး စက်ပုံ၊ စိုးမိုးဂြိုဟ်နှင့် နက္ခတ်တွဲဖက်</p>
+        <button type="button" class="home-open" data-open-panel="tithi">တီထိစက် ဖွင့်မည်</button>
+      </article>
+      <article class="entry">
+        <h3>အဆင့်မြင့် သတ္တသလာကစက်</h3>
+        <p>ရုပ်၊ စိတ်မျဉ်းပါ စက်ပုံ၊ နက္ခတ်အထွင်းနှင့် ခရီးအရပ်</p>
+        <button type="button" class="home-open" data-open-panel="advanced">အဆင့်မြင့်စက် ဖွင့်မည်</button>
+      </article>
+      <article class="entry">
+        <h3>ကောဇာ စက်</h3>
+        <p>ရွေးထားသောအချိန်၏ ဂြိုဟ်စီး၊ ပါဒ်အထွင်းနှင့် အခါရွေးစစ်ချက်</p>
+        <button type="button" class="home-open" data-open-panel="transit">ကောဇာစက် ဖွင့်မည်</button>
+      </article>
+      <article class="entry">
+        <h3>မူလ + ကောဇာ</h3>
+        <p>မွေးချိန်ဇာတာကို ကောဇာအချိန်နှင့် တွဲကြည့်ရန်</p>
+        <button type="button" class="home-open" data-open-panel="natal">မူလ + ကောဇာ ဖွင့်မည်</button>
+      </article>
+    </section>
+
     <!-- Tab 1: Transit Mode -->
-    <section id="panel-transit">
+    <section id="panel-transit" hidden>
       <form id="transit-form" class="panel controls">
         <h2>ကောဇာ သတ္တသလာကစက် တွက်ရန်</h2>
         <div class="form-grid-2">
@@ -127,7 +155,36 @@
       <div id="natal-output" aria-live="polite"></div>
     </section>
 
-    <!-- Tab 3: Quick Manual Mode -->
+    <!-- Tab 3: Rahu Directions (Satta Salaka Rahu + 4 Standalone Divisions + Separate Month/Weekday System) -->
+    <section id="panel-rahu" hidden>
+      <form id="rahu-form" class="panel controls">
+        <h2>ရာဟု အရပ်မျက်နှာ တွက်ရန် (စနစ် ၃ မျိုး)</h2>
+        <div class="form-grid-2">
+          <label class="field">ကြည့်လိုသည့် ရက်နှင့် အချိန် (မြန်မာစံတော်ချိန်)
+            <input id="rahu-datetime" type="datetime-local" step="1" required>
+          </label>
+          <label class="field">တည်နေရာမြို့ (နေထွက်/နေဝင် တွက်ရန်)
+            <select id="rahu-city"></select>
+          </label>
+        </div>
+        <div class="form-grid-2">
+          <label class="field">မူလတနင်္ဂနွေ ရာသီ (ရွေးချယ်နိုင်သည် — ရာသီရာဟု ညှိနှိုင်းရန်)
+            <select id="rahu-natal-sun-rashi"></select>
+          </label>
+          <label class="field">မိမိ ဇနမနက္ခတ် (ရွေးချယ်နိုင်သည် — ပထမစနစ် ဘောင်စစ်ရန်)
+            <select id="rahu-janma-star"></select>
+          </label>
+        </div>
+        <div class="wish-actions">
+          <button type="submit" class="janma-submit"><span aria-hidden="true">✦</span> ရာဟု အရပ်မျက်နှာ တွက်မည်</button>
+          <button type="button" id="rahu-now-btn" class="akha-edit">လက်ရှိအချိန် ပြန်ကြည့်မည်</button>
+        </div>
+        <p id="rahu-error" class="error-msg" role="status"></p>
+      </form>
+      <div id="rahu-output" aria-live="polite"></div>
+    </section>
+
+    <!-- Tab 4: Quick Manual Mode -->
     <section id="panel-manual" hidden>
       <form id="manual-form" class="panel controls">
         <h2>နက္ခတ်ကိုယ်တိုင်ရွေး၍ စစ်ဆေးရန်</h2>
@@ -161,6 +218,77 @@
     </section>
 
     <!-- Tab 4: Complete Guide / Philosophy -->
+    <section id="panel-advanced" aria-labelledby="advanced-title" hidden>
+      <form id="advanced-form" class="panel controls">
+        <h2 id="advanced-title">အဆင့်မြင့် သတ္တသလာက ကာလာနလစက်</h2>
+        <div class="form-grid-2">
+          <label class="field">အခြေခံနက္ခတ်
+            <select name="basis">
+              <option value="manual">ကိုယ်တိုင်ရွေးရန်</option>
+              <option value="moon">ရက်စွဲအလိုက် လစီးနက္ခတ်</option>
+              <option value="sun">ရက်စွဲအလိုက် နေစီးနက္ခတ်</option>
+            </select>
+          </label>
+          <label class="field">နက္ခတ်<select name="star"></select></label>
+          <label class="field" hidden>ရက်စွဲနှင့် အချိန် (မြန်မာစံတော်ချိန်)
+            <input name="instant" type="datetime-local" step="1" required disabled>
+          </label>
+          <label class="field">တိုက်စစ်မည့် နက္ခတ်
+            <select name="comparison"><option value="">မရွေးပါ</option></select>
+          </label>
+          <label class="field">ဂြိုဟ်သွားပုံအလိုက် အထွင်းအား
+            <select name="motion">
+              <option value="">မရွေးပါ</option>
+              <option value="direct">အတည်၊ အဖြောင့်၊ အမှန်သွား</option>
+              <option value="retrograde">သွားနှုန်းမြန် သို့မဟုတ် ဝကြသွား</option>
+            </select>
+          </label>
+        </div>
+        <div class="actions"><button class="janma-submit" type="submit">အဆင့်မြင့်စက် တွက်မည်</button></div>
+        <p id="advanced-error" class="error" role="alert"></p>
+      </form>
+      <div id="advanced-output" class="advanced-output" aria-live="polite"></div>
+      <details class="guide-details">
+        <summary>ရုပ်၊ စိတ် ပရိယဒဏ္ဍနှင့် နေရာချထားခြင်း</summary>
+        <p>ကျမ်းပုံတွင် ရုပ်ပိုင်းနှင့် စိတ်ပိုင်းကို ထောင့်ဖြတ်မျဉ်းနှစ်ကြောင်းဖြင့် ပြထားသည်။ သမသတ်အထွင်း၌ မျဉ်းနှစ်မျိုးလုံးကို ထည့်ချိန်ဆပြီး လက်ယာ၊ လက်ဝဲအထွင်း၌ ဖြတ်သည့်မျဉ်းကို သီးခြားကြည့်သည်။</p>
+        <p>နေရာချထားရာတွင် မူလနှင့် ကောဇာ တနင်္လာစီးရာကို ဦးစားပေးပြီး လိုအပ်လျှင် တနင်္ဂနွေစီးရာနှင့် တွဲကြည့်ရန် ကျမ်းက ဖော်ပြသည်။ လဂ်အရ ချိန်ဆခြင်းနှင့် ခရီးအတွက် ဖြတ်လမ်းနည်းကိုလည်း ကျမ်းတွင် သီးခြား ဖော်ပြထားသည်။</p>
+      </details>
+    </section>
+
+    <section id="panel-tithi" aria-labelledby="tithi-title" hidden>
+      <form id="tithi-form" class="panel controls">
+        <h2 id="tithi-title">တီထိသတ္တသလာက ကာလာနလစက်</h2>
+        <div class="form-grid-2">
+          <label class="field">တီထိထည့်သွင်းနည်း
+            <select name="method"><option value="auto">ရက်စွဲအလိုက် တွက်ရန်</option><option value="manual">တီထိ ကိုယ်တိုင်ရွေးရန်</option></select>
+          </label>
+          <label class="field">ရက်စွဲနှင့် အချိန် (မြန်မာစံတော်ချိန်)
+            <input name="instant" type="datetime-local" step="1" required>
+          </label>
+          <label class="field" hidden>တီထိ<select name="number" disabled></select></label>
+          <label class="field">တိုက်စစ်မည့် နက္ခတ်
+            <select name="compare"><option value="">ကောဇာတွင် လစီးနက္ခတ် သုံးမည်</option></select>
+          </label>
+        </div>
+        <div class="actions"><button class="janma-submit" type="submit">တီထိစက် တွက်မည်</button></div>
+        <p id="tithi-error" class="error" role="alert"></p>
+      </form>
+      <div id="tithi-output" class="advanced-output" aria-live="polite"></div>
+      <details class="guide-details">
+        <summary>တီထိနှင့် နက္ခတ်တွဲဖက်ဇယား</summary>
+        <div class="table-scroll"><table class="data-table">
+          <thead><tr><th scope="col">နက္ခတ်</th><th scope="col">တီထိ</th><th scope="col">စက်ပေါ်ရှိအရပ်</th><th scope="col">ကျမ်းမှတ်ချက်</th></tr></thead>
+          <tbody id="tithi-mapping"></tbody>
+        </table></div>
+      </details>
+      <details class="guide-details">
+        <summary>ပရိယဒဏ္ဍ၊ အရပ်ဝင်/အရပ်ထွက်နှင့် ကျမ်းအသုံးပြုပုံ</summary>
+        <p>လဆန်း ၁ နှင့် လပြည့်ကျော် ၁ တီထိသည် ထောင့်ဖြတ်မျဉ်းတစ်ကြောင်းပေါ်တွင် ရှိသည်။ ထိုမျဉ်းက ရုပ်နှင့် စိတ် ပရိယဒဏ္ဍနှစ်မျိုးလုံးကို ကိုယ်စားပြုသည်။ ပရိယဒဏ္ဍဆိုင်ရာ ခရီးအရပ်ကို နက္ခတ်စက်ဖြင့် ချိန်ဆရန် ကျမ်းက ဖော်ပြသည်။</p>
+        <p>အရှေ့အရပ်ဝင်နက္ခတ်မှာ ကြတ္တိကာ၊ အရပ်ထွက်နက္ခတ်မှာ အဿလိဿ ဖြစ်သည်။ အရှေ့အရပ်စောင့် အဒြနက္ခတ်နှင့် တွဲသော တီထိမှာ လဆန်း ၅ ဖြစ်သည်။ အရပ်ကူးခါနီးနှင့် ကူးပြီးစ အခြေအနေတို့ကို ကျမ်းတွင် သီးခြား ချိန်ဆထားသည်။</p>
+        <p>ဂြိုဟ်စီး၊ ဂြိုဟ်ထွင်းနှင့် ယတြာအသုံးပြုပုံတို့ကို ကျမ်းတွင် ဥပမာများဖြင့် ဖော်ပြထားသည်။ ဤစက်ရလဒ်တွင် တီထိ၊ စိုးမိုးဂြိုဟ်၊ ဓာတ်နှင့် တိုက်ရိုက်အထွင်းကို ကြည့်နိုင်သည်။</p>
+      </details>
+    </section>
+
     <section id="panel-guide" hidden>
       <div class="akha-overview">
         <p class="eyebrow">ကျမ်းရင်း အနှစ်သာရနှင့် လမ်းညွှန်ချက်များ</p>
@@ -220,6 +348,24 @@
           <li><strong>ဓာတ်တည်ယူခြင်း</strong> — ကာလာနလ အမည်ပါသော စက်များကို ပေါ့တန်တန် မကိုင်တွယ်ဘဲ စက်၏ ညွှန်ကြားမှုကို စွဲစွဲမြဲမြဲ လိုက်နာ၍ ဓာတ်တည်ယူမှသာ အစွမ်းထက်မြက်သည်။</li>
           <li><strong>အကုသိုလ် / ကုသိုလ် မှတ်တမ်း</strong> — စနေထွင်းခံထားရသော နက္ခတ်ပေါ် စန်းစီးချိန်တွင် အကုသိုလ်ပြုမိပါက စနေက စနစ်တကျ မှတ်တမ်းယူ၍ သံလှောင်အိမ်/သံတံခါး အကျိုးပေးတတ်ပြီး၊ ကုသိုလ်ပြုပါက ကောင်းမွန်သော အကျိုးပေးများ ပြန်လည်ပေးအပ်သည်။</li>
           <li><strong>အချုပ်အနှောင်မှ လွတ်မြောက်ရေး ယတြာ</strong> — ပထမစနစ်အရ ဇနမနက္ခတ်သည် <strong>တနင်္လာ၊ ဗုဒ္ဓဟူး၊ ကြာသပတေး၊ သောကြာ</strong> စိုးမိုးနယ်ပယ်ထဲ ရောက်နေချိန်တွင် ကောဇာတနင်္လာဂြိုဟ် စီးထားသော အရပ်မျက်နှာသို့ မျက်နှာမူ၍ သျှိဝနှင့် စန္ဒီကို ပူဇော်ပြီး စနေဂြိုဟ်ကို မေတ္တာပို့ ဆုတောင်းရန် ကျမ်းတွင် ညွှန်ပြထားသည်။</li>
+        </ul>
+      </details>
+
+      <details class="guide-details">
+        <summary>၆။ သတ္တသလာက ရာဟု နှင့် ရာဟုအပိုင်းအခြားများ (ဖဝါးခြေချ ယတြာ)</summary>
+        <ul>
+          <li><strong>သတ္တသလာက ကောဇာရာဟု</strong> — ကောဇာရာဟု ရောက်နေသော အရပ်ကို မိမိ၏ <strong>ညာဘက်</strong> သို့မဟုတ် <strong>ကျောဘက်</strong>တွင် ထား၍ ဆောင်ရွက်ပါက လောင်းကစားသာမက မည်သည့်ကိစ္စတွင်မဆို အောင်မြင်လွယ်ပြီး ပီယအားကောင်းခြင်း၊ နှုတ်ရေးကြွယ်ခြင်း၊ ချစ်မြတ်နိုးခံရခြင်း အကျိုးရရှိသည်။ <strong>ကောဇာရာဟုသာ</strong> အသုံးပြုရပြီး မူလရာဟု အရပ်ကို မသုံးပါ။ ပထမစနစ် ဇနမနက္ခတ် စိုးမိုးဂြိုဟ်ဘောင်ကို မမေ့ရန်နှင့် တနင်္ဂနွေအရပ်ကို လောင်းကစားတွင် ရည်ရွယ်ချက်ရှိရှိ တွဲမသုံးရန် သတိပြုပါ။</li>
+          <li><strong>ရာဟု အပိုင်းအခြား (၄) မျိုး (သတ္တသလာကနှင့် မရောဘဲ သီးခြားသုံးရန်)</strong> — ရာသီရာဟု (မူလ/ကောဇာ တနင်္ဂနွေ ရာသီအလိုက်)၊ ပက္ခရာဟု (လဆန်း = အနောက်/တောင်၊ လပြည့်ကျော် = အရှေ့/မြောက်)၊ ဒိနရာဟု (နေထွက်မှ နေဝင် ၈ ပုံ) နှင့် နိသျှားရာဟု (နေဝင်မှ နောက်နေထွက် ၈ ပုံ) တို့ကို ရာဟုအား ညာဘက်/ကျောဘက်ထား၍ အသုံးပြုရသည်။ စနစ်များအားလုံး ညှိယူသုံးနိုင်ပါက သရောဒယကျမ်းလာ <strong>ဖဝါးခြေချ ယတြာ</strong> အဖြစ် အလွန်စွမ်းထက်သည်။</li>
+          <li><strong>ရာဟု ပိုင်းခြားပုံ နောက်တစ်မျိုး (အထက်ပါစနစ်များနှင့် မတွဲဘဲ သီးသန့်သုံးရန်)</strong> — မြန်မာလ (၃ လစီ ၄ အရပ်) နှင့် နေထွက်မှ နောက်နေထွက်ထိ တွက်သော နေ့နံအလိုက် ရာဟုအရပ်တို့ကို တွဲဖက်ညှိနှိုင်း အသုံးပြုနိုင်သည်။</li>
+        </ul>
+      </details>
+
+      <details class="guide-details">
+        <summary>၇။ သတ္တသလာကရဲ့ အိမ်မျက်နှာလှည့် နှင့် ပညာရဲ့ ချုပ်ကွက်</summary>
+        <ul>
+          <li><strong>အိမ်မျက်နှာလှည့် (မူလတနင်္လာ ဦးစားပေး)</strong> — အိမ်ထောင်ဦးစီး၏ မူလသတ္တသလာကစက်အရ တနင်္လာရှိရာအရပ်သို့ အိမ်မကြီး မျက်နှာလှည့်ထားရပြီး (သားသမီးများအတွက် အခန်းတံခါးမျက်နှာလှည့်)၊ အိမ်ဆောက်/အိမ်တက်အခါ ရွေးရာတွင် ကောဇာတနင်္လာကို ကျောပေးထားသလို ဖြစ်စေမည့်အခါကို ရှောင်ရသည်။</li>
+          <li><strong>မူလပါပဂြိုဟ် ထွင်းထားလျှင်</strong> — မူလတနင်္လာကို မူလပါပဂြိုဟ် ထွင်းထားပါက တိုက်ရိုက်မျက်နှာမူခြင်းကို ရှောင်၍ ညာဘက်တွင်ထားရမည်။ (က) မူလ/ကောဇာ တနင်္ဂနွေ၊ (ခ) ကောဇာနတ်သတ် ရှိ/မရှိ၊ (ဂ) ပါဒ်အထွင်းတို့နှင့် ညှိရသည်။ မူလပါပဂြိုဟ် ၃–၄ လုံး ထွင်းထားပါက တနင်္လာကို မရနိုင်မှသာ မူလ/ကောဇာ တနင်္ဂနွေဖြင့် ညှိယူရသည်။</li>
+          <li><strong>ပညာရဲ့ ချုပ်ကွက် (အိပ်ယာနိုး ထထိုင်ချိန် တန်ခိုး)</strong> — အိမ်ကြီးသည် ဘုမ္မိအရပ်၊ ပဒုမ္မာစက် မူလစနေအရပ် သို့မဟုတ် လောင်အရပ် မျက်နှာလှည့်နေစေကာမူ အိပ်ယာနိုးနိုးချင်း ထထိုင်ချိန်တွင် မိမိလိုရာအရပ်သို့ မျက်နှာမူလျက်သားဖြစ်အောင် ခေါင်းပြုအိပ်၍ ထထိုင်ပြီး ဘုရားရှင်အား ဂုဏ်တော်ဖြင့် ကန်တော့ဆုတောင်းပြီးမှ အိပ်ယာထွက်ခြင်းဖြင့် ကျော်လွှားနိုင်သည်။</li>
         </ul>
       </details>
     </section>

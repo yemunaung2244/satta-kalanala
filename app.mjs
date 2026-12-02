@@ -1,3 +1,5 @@
+import { initTithiChakra } from './tithi-chakra.mjs';
+import { initAdvanced } from './advanced.mjs';
 import {
   NAKSHATRAS_28,
   NAKSHATRAS_27,
@@ -19,6 +21,16 @@ import {
   calculatePlanetaryPositions
 } from './ephemeris.mjs';
 import { electionSnapshot, electionStars } from './election.mjs';
+import {
+  RASHIS,
+  facingOptionsForRahu,
+  rashiRahuFromSunLon,
+  pakshaRahu,
+  computeSolarDayWindow,
+  separateMonthAndWeekdayRahu,
+  sattaSalakaRahu,
+  formatShortTimeMMT
+} from './rahu-directions.mjs';
 import { CITIES } from './cities.mjs';
 
 const STORAGE_KEY = 'satta_salaka_saved_v1';
@@ -242,6 +254,105 @@ function renderElection(positions) {
   `;
 }
 
+function renderHouseFacingAndMasterSecret(natalData, transitData) {
+  const natalMoon = natalData.positions.moon;
+  const natalSun = natalData.positions.sun;
+  const transitMoon = transitData.positions.moon;
+  const transitSun = transitData.positions.sun;
+
+  const compass = ['north', 'east', 'south', 'west'];
+  const moonDirId = natalMoon.star28.dir;
+  const moonDirIdx = compass.indexOf(moonDirId);
+  const rightFacingId = compass[(moonDirIdx - 1 + 4) % 4]; // puts Natal Moon on the RIGHT
+
+  // Check Natal Malefics piercing Natal Moon's 28-Nakshatra
+  const natalMaleficVedhas = PLANETS
+    .filter(p => !p.benefic)
+    .map(p => natalData.positions[p.id])
+    .filter(pos => pos.star28.vedha === natalMoon.idx28)
+    .map(pos => ({
+      pos,
+      targetPada: vedhaPada(pos.pada28),
+      exactPadaHit: vedhaPada(pos.pada28) === natalMoon.pada28
+    }));
+
+  const malCount = natalMaleficVedhas.length;
+  let primaryFacingId = moonDirId;
+  let badgeCls = 'good';
+  let badgeText = 'မူလတနင်္လာ မျက်နှာမူ (အကောင်းဆုံး)';
+  let recommendationText = `မူလတနင်္လာ (${natalMoon.star28.name}) ကို မူလပါပဂြိုဟ် ထွင်းထားခြင်း မရှိသဖြင့် အိမ်မကြီး (သို့) အခန်းတံခါးကို <strong>${DIRECTIONS[moonDirId].name}</strong> သို့ မျက်နှာလှည့်ထားနိုင်ပါသည်။ မျက်နှာမမူနိုင်ပါက <strong>${DIRECTIONS[rightFacingId].name}</strong> သို့ မျက်နှာမူ၍ မူလတနင်္လာအရပ်ကို ညာဘက်တွင် ထားနိုင်သည်။`;
+
+  if (malCount >= 3) {
+    primaryFacingId = rightFacingId;
+    badgeCls = 'caution';
+    badgeText = `ပါပ ${myanmarDigits(malCount)} လုံးထွင်း — တနင်္ဂနွေနှင့်ညှိရန်`;
+    recommendationText = `မူလတနင်္လာ (${natalMoon.star28.name}) ကို မူလပါပဂြိုဟ် ${myanmarDigits(malCount)} လုံး ထွင်းထားသဖြင့် တနင်္လာအရပ်အစား <strong>မူလ / ကောဇာ တနင်္ဂနွေ</strong> နှင့် ညှိနှိုင်း၍ အိမ်မျက်နှာလှည့်နှင့် အိမ်တက်ရက် ရွေးချယ်သင့်ပါသည်။`;
+  } else if (malCount >= 1) {
+    primaryFacingId = rightFacingId;
+    badgeCls = 'caution';
+    badgeText = `ပါပ ${myanmarDigits(malCount)} လုံးထွင်း — ညာဘက်ထားရန်`;
+    recommendationText = `မူလတနင်္လာ (${natalMoon.star28.name}) ကို မူလပါပဂြိုဟ် ထွင်းထားသဖြင့် ${DIRECTIONS[moonDirId].name} သို့ တိုက်ရိုက်မျက်နှာမူခြင်းကို ရှောင်ပြီး <strong>${DIRECTIONS[rightFacingId].name}</strong> သို့ မျက်နှာမူကာ မူလတနင်္လာအရပ်ကို <strong>ညာဘက်</strong>တွင် ထားသင့်ပါသည်။`;
+  }
+
+  // Check if Transit Moon is at the BACK of primaryFacingId (avoid for building/housewarming!)
+  const primaryIdx = compass.indexOf(primaryFacingId);
+  const backOfHouseId = compass[(primaryIdx + 2) % 4];
+  const transitMoonAtBack = transitMoon.star28.dir === backOfHouseId;
+  const isNatalSunBurn = natalSun.star28.dir === primaryFacingId;
+  const isTransitSunBurn = transitSun.star28.dir === primaryFacingId;
+
+  // Master Secret (ပညာရဲ့ ချုပ်ကွက်): Sleeping head direction to wake up facing primaryFacingId
+  const headForBackSit  = compass[(primaryIdx + 2) % 4]; // ပက်လက်ထထိုင် -> faces primaryFacingId
+  const headForLeftSit  = compass[(primaryIdx - 1 + 4) % 4]; // ဘယ်စောင်းထထိုင် -> faces primaryFacingId
+  const headForRightSit = compass[(primaryIdx + 1) % 4]; // ညာစောင်းထထိုင် -> faces primaryFacingId
+
+  return `
+    <h3 class="section-title">သတ္တသလာကရဲ့ အိမ်မျက်နှာလှည့် နှင့် ပညာရဲ့ ချုပ်ကွက် (အိပ်ယာထအရပ်)</h3>
+    <div class="cards-2">
+      <article class="entry ${malCount === 0 ? 'is-good' : 'is-caution'}">
+        <div class="entry-head">
+          <h3>အိမ်မျက်နှာလှည့် နှင့် အိမ်ဆောက်/အိမ်တက်အခါ</h3>
+          <span class="pill ${badgeCls}">${badgeText}</span>
+        </div>
+        <p class="big-value">ဦးစားပေး မျက်နှာလှည့် — ${esc(DIRECTIONS[primaryFacingId].name)}</p>
+        <div class="reading-box">${recommendationText}</div>
+        <p><strong>မူလတနင်္လာကို ထွင်းသော မူလပါပဂြိုဟ်</strong> — ${
+          malCount
+            ? natalMaleficVedhas.map(v => `${planetChip(v.pos.planet, `(${PADA_NAMES[v.pos.pada28]} → ပါဒ် ${myanmarDigits(v.targetPada)})`)}${v.exactPadaHit ? ' <span class="pill caution">ပါဒ်တိကျထွင်း!</span>' : ''}`).join(' ')
+            : '<span class="pill good">မရှိပါ</span>'
+        }</p>
+        <p class="hint"><strong>အိမ်ဆောက် / အိမ်တက် ကောဇာတနင်္လာ စစ်ဆေးချက်</strong> — ${
+          transitMoonAtBack
+            ? `<span class="pill caution">သတိပြု</span> ယခုရွေးထားသော ကောဇာတနင်္လာ (${esc(DIRECTIONS[transitMoon.star28.dir].name)}) သည် ${esc(DIRECTIONS[primaryFacingId].name)} မျက်နှာလှည့်အိမ်အတွက် <strong>ကျောပေးအရပ်</strong> ဖြစ်နေသဖြင့် အိမ်ဆောက်/အိမ်တက်အခါ မရွေးသင့်ပါ။`
+            : `<span class="pill good">သင့်တော်</span> ကောဇာတနင်္လာ (${esc(DIRECTIONS[transitMoon.star28.dir].name)}) သည် ${esc(DIRECTIONS[primaryFacingId].name)} မျက်နှာလှည့်အိမ်အတွက် ကျောပေးအရပ် မဟုတ်ပါ။`
+        }</p>
+        <p class="hint"><strong>မူလ/ကောဇာ တနင်္ဂနွေ ညှိနှိုင်းချက်</strong> — မူလတနင်္ဂနွေ (${esc(DIRECTIONS[natalSun.star28.dir].name)})${isNatalSunBurn ? ' · <strong>လောင်အရပ်တိုက်ဆိုင်</strong>' : ''} · ကောဇာတနင်္ဂနွေ (${esc(DIRECTIONS[transitSun.star28.dir].name)})${isTransitSunBurn ? ' · <strong>လောင်အရပ်တိုက်ဆိုင်</strong>' : ''}။ (အိမ်ထောင်ဦးစီးအတွက် အိမ်မကြီးမျက်နှာလှည့်၊ သားသမီးများအတွက် အခန်းတံခါးမျက်နှာလှည့်ကို ဤစနစ်ဖြင့် သုံးနိုင်သည်)</p>
+      </article>
+
+      <article class="entry is-highlight">
+        <div class="entry-head">
+          <h3>ပညာရဲ့ ချုပ်ကွက် (အိပ်ယာနိုး ထထိုင်အရပ်)</h3>
+          <span class="pill good">${esc(DIRECTIONS[primaryFacingId].name)} မျက်နှာမူရန်</span>
+        </div>
+        <p class="hint">အိမ်ကြီးသည် ဘုမ္မိအရပ်၊ ပဒုမ္မာစက် မူလစနေအရပ် သို့မဟုတ် လောင်အရပ်သို့ မျက်နှာလှည့်နေစေကာမူ <strong>အိပ်ယာနိုးနိုးချင်း ထထိုင်ချိန်</strong>တွင် မိမိ၏ ကောင်းမြတ်ရာအရပ် (<strong>${esc(DIRECTIONS[primaryFacingId].name)}</strong>) သို့ မျက်နှာမူ၍ ဂုဏ်တော်ရွတ်ဖတ် ကန်တော့ဆုတောင်းခြင်းဖြင့် ကျော်လွှားနိုင်သည်။</p>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr><th>အိပ်ယာမှ ထထိုင်ပုံ</th><th>ခေါင်းပြုအိပ်ရမည့်အရပ်</th><th>ထထိုင်ချိန် မျက်နှာမူအရပ်</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>ပက်လက်မှ တည့်တည့်ထထိုင်</strong></td><td><strong>${esc(DIRECTIONS[headForBackSit].name)}</strong> ခေါင်းပြုအိပ်</td><td>${esc(DIRECTIONS[primaryFacingId].name)}</td></tr>
+              <tr><td><strong>ဘယ်ဘက်စောင်း၍ ထထိုင်</strong></td><td><strong>${esc(DIRECTIONS[headForLeftSit].name)}</strong> ခေါင်းပြုအိပ်</td><td>${esc(DIRECTIONS[primaryFacingId].name)}</td></tr>
+              <tr><td><strong>ညာဘက်စောင်း၍ ထထိုင်</strong></td><td><strong>${esc(DIRECTIONS[headForRightSit].name)}</strong> ခေါင်းပြုအိပ်</td><td>${esc(DIRECTIONS[primaryFacingId].name)}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">အိပ်ယာနိုး၍ ${esc(DIRECTIONS[primaryFacingId].name)} သို့ မျက်နှာမူထိုင်ပြီးတာနှင့် ဘုရားရှင်အား ဂုဏ်တော်ဖြင့် ကန်တော့၍ လိုရာဆုတောင်းပြီးမှ အိပ်ယာမှ ထွက်ပါ။</p>
+      </article>
+    </div>
+  `;
+}
+
 // ---------- FULL REPORT RENDERER (Transit or Natal + Transit) ----------
 function renderFullReport({ transitData, natalData = null, selectedJanmaIdx27 = null, profileName = '' }) {
   const { positions } = transitData;
@@ -311,6 +422,10 @@ function renderFullReport({ transitData, natalData = null, selectedJanmaIdx27 = 
   </div>`;
 
   html += renderElection(positions);
+
+  if (natalData) {
+    html += renderHouseFacingAndMasterSecret(natalData, transitData);
+  }
 
   // Highlight Cards when Janma Nakshatra is known
   if (janmaStar28 && janmaSys1) {
@@ -583,9 +698,161 @@ function switchTab(tabName) {
   document.querySelectorAll('.mode-tabs button').forEach(btn => {
     btn.setAttribute('aria-pressed', String(btn.dataset.tab === tabName));
   });
-  ['transit', 'natal', 'manual', 'guide'].forEach(name => {
+  ['home', 'transit', 'natal', 'rahu', 'manual', 'advanced', 'tithi', 'guide'].forEach(name => {
     document.getElementById(`panel-${name}`).hidden = name !== tabName;
   });
+}
+
+// ---------- RAHU DIRECTIONS REPORT (3 SYSTEMS) ----------
+function renderRahuDirectionsTab() {
+  const errEl = document.getElementById('rahu-error');
+  errEl.textContent = '';
+  try {
+    const dtVal = document.getElementById('rahu-datetime').value;
+    const instant = myanmarInstant(dtVal);
+    const cityIdx = Number(document.getElementById('rahu-city').value || 0);
+    const city = CITIES[cityIdx] || CITIES[0];
+    const natalSunRashiVal = document.getElementById('rahu-natal-sun-rashi').value;
+    const janmaIdxVal = document.getElementById('rahu-janma-star').value;
+
+    const data = calculatePlanetaryPositions(instant);
+    const { positions } = data;
+    const sattaRahu = sattaSalakaRahu(positions.rahu, positions.sun);
+    const transitRashiRahu = rashiRahuFromSunLon(positions.sun.longitude);
+    const natalRashiRahu = natalSunRashiVal !== ''
+      ? { rashi: RASHIS[Number(natalSunRashiVal)], ...facingOptionsForRahu(RASHIS[Number(natalSunRashiVal)].rahuDir) }
+      : null;
+    const paksha = pakshaRahu(positions.sun.longitude, positions.moon.longitude);
+    const solar = computeSolarDayWindow(instant, city[3], city[4]);
+    const separate = separateMonthAndWeekdayRahu(instant, solar.sunrise);
+    const janmaSys1 = janmaIdxVal !== '' ? getSystem1Rule(positions.moon.idx27, Number(janmaIdxVal)) : null;
+
+    const out = document.getElementById('rahu-output');
+    out.innerHTML = `
+      <div class="akha-overview">
+        <p class="eyebrow">ရာဟု အရပ်မျက်နှာ တွက်ချက်မှု · ${esc(city[0])}</p>
+        <h2>${esc(formatMyanmarDisplay(instant))}</h2>
+        <p>နေထွက် · ${esc(formatShortTimeMMT(solar.sunrise))} · နေဝင် · ${esc(formatShortTimeMMT(solar.sunset))} · နောက်နေထွက် · ${esc(formatShortTimeMMT(solar.nextSunrise))}</p>
+        <div class="overview-badges">
+          <span class="overview-chip is-moon">သတ္တသလာက ကောဇာရာဟု — ${esc(sattaRahu.rahuDir.name)}</span>
+          <span class="overview-chip">${esc(solar.periodTitle)} — ${esc(solar.activeSlot.rahuDir.name)}</span>
+          <span class="overview-chip">${esc(separate.monthRahu.monthName)}လ · ${esc(separate.weekdayRahu.weekdayName)}</span>
+        </div>
+      </div>
+
+      <h3 class="section-title">၁။ သတ္တသလာကရဲ့ ကောဇာရာဟု (စက်အရပ်မျက်နှာ)</h3>
+      <div class="cards-2">
+        <article class="entry is-highlight">
+          <div class="entry-head">
+            <h3>ကောဇာရာဟု — ${esc(sattaRahu.rahuStar.name)} (${esc(sattaRahu.rahuDir.name)})</h3>
+            <span class="pill good">ကောဇာရာဟုသာ သုံးရန်</span>
+          </div>
+          <div class="reading-box">
+            <strong>ရာဟုကို ညာဘက်တွင်ထားရန်</strong> → <strong>${esc(sattaRahu.faceRight.name)}</strong> သို့ မျက်နှာမူပါ။<br>
+            <strong>ရာဟုကို ကျောပေးထားရန်</strong> → <strong>${esc(sattaRahu.faceBack.name)}</strong> သို့ မျက်နှာမူပါ။
+          </div>
+          <p class="hint">လောင်းကစားသာမက မည်သည့်ကိစ္စတွင်မဆို အောင်မြင်လွယ်ပြီး ပီယအားကောင်းခြင်း၊ နှုတ်ရေးကြွယ်ခြင်းနှင့် ချစ်မြတ်နိုးခံရခြင်း အကျိုးပေးသည်။ မူလရာဟု အရပ်ကို မသုံးပါ။</p>
+        </article>
+
+        <article class="entry ${janmaSys1 ? (janmaSys1.status === 'good' ? 'is-good' : 'is-caution') : ''}">
+          <div class="entry-head">
+            <h3>သတိပြုရန် ချိန်ဆချက်များ</h3>
+            ${janmaSys1
+              ? `<span class="pill ${janmaSys1.status}">${esc(janmaSys1.planetName)} (${esc(janmaSys1.statusLabel)})</span>`
+              : `<span class="pill neutral">တနင်္ဂနွေ · ${esc(sattaRahu.sunDirInfo.name)}</span>`}
+          </div>
+          <p><strong>ကောဇာတနင်္ဂနွေအရပ်</strong> — ${esc(sattaRahu.sunStar.name)} (${esc(sattaRahu.sunDirInfo.name)})။ တနင်္ဂနွေသည် လောင်းကစားကို မနှစ်သက်သဖြင့် လောင်းကစားကိစ္စတွင် တနင်္ဂနွေအရပ်ကို ရည်ရွယ်ချက်ရှိရှိ တွဲမသုံးရပါ။</p>
+          ${janmaSys1
+            ? `<div class="reading-box"><strong>ပထမစနစ် ဇနမနက္ခတ်ဘောင် (${esc(janmaSys1.planetName)})</strong> — ${esc(janmaSys1.reading)}${janmaSys1.planetId === 'rahu' ? ' (ရာဟုစိုးမိုးချိန် လောင်းကစားလုပ်လျှင် နိုင်သော်လည်း ရန်ဖြစ်ရန် သေချာသလောက်ရှိကြောင်း ကျမ်းက သတိပေးထားသည်)' : ''}</div>`
+            : '<p class="hint">အထက်တွင် မိမိဇနမနက္ခတ် ရွေးထည့်ပါက ပထမစနစ် ဘောင်အဟောကိုပါ တစ်ပါတည်း စစ်ဆေးပေးပါမည်။</p>'}
+        </article>
+      </div>
+
+      <h3 class="section-title">၂။ ရာဟုရဲ့ အပိုင်းအခြား (၄) မျိုး (သတ္တသလာကစက်နှင့် မတွဲဘဲ သီးခြားသုံးရန် · ဖဝါးခြေချ ယတြာ)</h3>
+      <div class="cards-3">
+        <article class="entry">
+          <div class="entry-head"><h3>ရာသီ ရာဟု</h3><span class="pill neutral">တနင်္ဂနွေရာသီ</span></div>
+          <p><strong>ကောဇာတနင်္ဂနွေ (${esc(transitRashiRahu.rashi.name)}ရာသီ)</strong> → <strong>${esc(transitRashiRahu.rahuDir.name)}</strong></p>
+          <p class="hint">ညာဘက်ထား → <strong>${esc(transitRashiRahu.faceRight.name)}</strong> မျက်နှာမူ<br>ကျောပေးထား → <strong>${esc(transitRashiRahu.faceBack.name)}</strong> မျက်နှာမူ</p>
+          ${natalRashiRahu
+            ? `<div class="reading-box"><strong>မူလတနင်္ဂနွေ (${esc(natalRashiRahu.rashi.name)}ရာသီ)</strong> → ${esc(natalRashiRahu.rahuDir.name)}<br>ညာဘက်ထား → ${esc(natalRashiRahu.faceRight.name)} · ကျောပေး → ${esc(natalRashiRahu.faceBack.name)}</div>`
+            : '<p class="hint">မူလတနင်္ဂနွေရာသီ ရွေးထည့်ပါက မူလရာသီရာဟုကိုပါ ညှိနှိုင်းကြည့်နိုင်သည်။</p>'}
+        </article>
+
+        <article class="entry">
+          <div class="entry-head"><h3>ပက္ခ ရာဟု</h3><span class="pill neutral">${esc(paksha.pakshaName)}</span></div>
+          <p><strong>${esc(paksha.pakshaName)}</strong> (တိထိ ${myanmarDigits(paksha.tithiNumber)})</p>
+          ${paksha.options.map(o => `<p class="hint"><strong>${esc(o.rahuDir.name)}</strong> — ညာဘက်ထား (${esc(o.faceRight.short)} မျက်နှာမူ) · ကျောပေး (${esc(o.faceBack.short)} မျက်နှာမူ)</p>`).join('')}
+        </article>
+
+        <article class="entry is-highlight">
+          <div class="entry-head"><h3>${esc(solar.periodTitle)}</h3><span class="pill good">${esc(solar.activeSlot.label)}</span></div>
+          <p class="big-value">${esc(solar.activeSlot.rahuDir.name)}</p>
+          <p class="hint">အချိန် · ${esc(solar.activeSlot.startText)} – ${esc(solar.activeSlot.endText)}</p>
+          <div class="reading-box">
+            ညာဘက်ထား → <strong>${esc(solar.activeSlot.faceRight.name)}</strong> မျက်နှာမူ<br>
+            ကျောပေးထား → <strong>${esc(solar.activeSlot.faceBack.name)}</strong> မျက်နှာမူ
+          </div>
+        </article>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>${esc(solar.periodTitle)}</th>
+              <th>အချိန်အပိုင်းအခြား (MMT)</th>
+              <th>ရာဟုရှိရာအရပ်</th>
+              <th>ညာဘက်ထားရန် မျက်နှာမူ</th>
+              <th>ကျောပေးရန် မျက်နှာမူ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${solar.slots.map(s => `
+              <tr class="${s.active ? 'row-active' : ''}">
+                <td><strong>${esc(s.label)}</strong>${s.active ? ' <span class="pill good">လက်ရှိ</span>' : ''}</td>
+                <td>${esc(s.startText)} – ${esc(s.endText)}</td>
+                <td><strong>${esc(s.rahuDir.name)}</strong></td>
+                <td>${esc(s.faceRight.name)}</td>
+                <td>${esc(s.faceBack.name)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="section-title">၃။ ရာဟု ပိုင်းခြားပုံ နောက်တစ်မျိုး (အထက်ပါစနစ်များနှင့် မတွဲဘဲ သီးသန့်သုံးရန်)</h3>
+      <div class="cards-2">
+        <article class="entry ${separate.aligned ? 'is-good' : ''}">
+          <div class="entry-head">
+            <h3>မြန်မာလ အလိုက် ရာဟု</h3>
+            <span class="pill neutral">${esc(separate.monthRahu.monthName)}လ</span>
+          </div>
+          <p class="big-value">${esc(separate.monthRahu.rahuDir.name)}</p>
+          <div class="reading-box">
+            ညာဘက်ထား → <strong>${esc(separate.monthRahu.faceRight.name)}</strong> မျက်နှာမူ<br>
+            ကျောပေးထား → <strong>${esc(separate.monthRahu.faceBack.name)}</strong> မျက်နှာမူ
+          </div>
+          <p class="hint">နတ်တော်·ပြာသို·တပို့တွဲ (အရှေ့) · တပေါင်း·တန်ခူး·ကဆုန် (တောင်) · နယုန်·ဝါဆို·ဝါခေါင် (အနောက်) · တော်သလင်း·သီတင်းကျွတ်·တန်ဆောင်မုန်း (မြောက်)</p>
+        </article>
+
+        <article class="entry ${separate.aligned ? 'is-good' : ''}">
+          <div class="entry-head">
+            <h3>နေ့နံ အလိုက် ရာဟု (နေထွက်မှ နောက်နေထွက်)</h3>
+            <span class="pill ${separate.aligned ? 'good' : 'neutral'}">${separate.aligned ? 'လ + နေ့ တိုက်ဆိုင် (အလွန်ကောင်း)' : esc(separate.weekdayRahu.weekdayName)}</span>
+          </div>
+          <p class="big-value">${esc(separate.weekdayRahu.rahuDir.name)}</p>
+          <div class="reading-box">
+            ညာဘက်ထား → <strong>${esc(separate.weekdayRahu.faceRight.name)}</strong> မျက်နှာမူ<br>
+            ကျောပေးထား → <strong>${esc(separate.weekdayRahu.faceBack.name)}</strong> မျက်နှာမူ
+          </div>
+          <p class="hint">${esc(separate.weekdayRahu.weekdayName)} (နေထွက်အခြေခံ) · တနင်္ဂနွေ/ကြာသပတေး (အရှေ့) · တနင်္လာ/သောကြာ (တောင်) · အင်္ဂါ (အနောက်) · ဗုဒ္ဓဟူး/စနေ (မြောက်)</p>
+        </article>
+      </div>
+    `;
+  } catch (err) {
+    errEl.textContent = err.message || 'ရာဟုအရပ်မျက်နှာ တွက်ချက်ရာတွင် အမှားအယွင်းရှိနေပါသည်။';
+  }
 }
 
 // ---------- GUIDE REFERENCE TABLES ----------
@@ -697,11 +964,17 @@ function runManualCheck() {
 
 // ---------- INIT ----------
 function init() {
+  initAdvanced();
+  initTithiChakra();
   // Populate selects
   const star27Options = NAKSHATRAS_27.map(s => `<option value="${s.idx27}">${myanmarDigits(s.idx27 + 1)}. ${esc(s.name)}</option>`).join('');
   const star28Options = NAKSHATRAS_28.map(s => `<option value="${s.id}">${myanmarDigits(s.id + 1)}. ${esc(s.name)}</option>`).join('');
 
   document.getElementById('tr-janma-star').innerHTML = `<option value="">— မရွေးပါ (ကောဇာသီးသန့်) —</option>${star27Options}`;
+  document.getElementById('rahu-janma-star').innerHTML = `<option value="">— မရွေးပါ —</option>${star27Options}`;
+  document.getElementById('rahu-natal-sun-rashi').innerHTML = `<option value="">— မရွေးပါ (ကောဇာသီးသန့်) —</option>` + RASHIS.map(r => `<option value="${r.id}">${esc(r.name)}ရာသီ</option>`).join('');
+  document.getElementById('rahu-city').innerHTML = CITIES.map((c, idx) => `<option value="${idx}">${esc(c[0])} (${esc(c[1])})</option>`).join('');
+  document.getElementById('rahu-datetime').value = myanmarDateTime(new Date());
   document.getElementById('man-moon-star').innerHTML = star27Options;
   document.getElementById('man-janma-star').innerHTML = star27Options;
   document.getElementById('man-janma-star').value = '4'; // Default example: Mrigashira (as in book)
@@ -721,12 +994,34 @@ function init() {
   renderCities();
   document.getElementById('natal-city-search').addEventListener('input', e => renderCities(e.target.value));
 
+  document.querySelectorAll('[data-open-panel]').forEach(button => {
+    button.addEventListener('click', () => {
+      switchTab(button.dataset.openPanel);
+      document.querySelector(`.mode-tabs [data-tab="${button.dataset.openPanel}"]`).focus();
+    });
+  });
+  document.getElementById('brand-home').addEventListener('click', () => switchTab('home'));
+
   // Tab clicks
   document.querySelectorAll('.mode-tabs button').forEach(btn => {
     btn.addEventListener('click', () => {
       switchTab(btn.dataset.tab);
       if (btn.dataset.tab === 'manual') runManualCheck();
+      if (btn.dataset.tab === 'rahu') renderRahuDirectionsTab();
     });
+  });
+
+  // Rahu Directions Form
+  document.getElementById('rahu-form').addEventListener('submit', e => {
+    e.preventDefault();
+    renderRahuDirectionsTab();
+  });
+  document.getElementById('rahu-city').addEventListener('change', renderRahuDirectionsTab);
+  document.getElementById('rahu-natal-sun-rashi').addEventListener('change', renderRahuDirectionsTab);
+  document.getElementById('rahu-janma-star').addEventListener('change', renderRahuDirectionsTab);
+  document.getElementById('rahu-now-btn').addEventListener('click', () => {
+    document.getElementById('rahu-datetime').value = myanmarDateTime(new Date());
+    renderRahuDirectionsTab();
   });
 
   // Saved Charts button
