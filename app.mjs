@@ -18,6 +18,7 @@ import {
   buildMyanmarInstantFromParts,
   calculatePlanetaryPositions
 } from './ephemeris.mjs';
+import { electionSnapshot, electionStars } from './election.mjs';
 import { CITIES } from './cities.mjs';
 
 const STORAGE_KEY = 'satta_salaka_saved_v1';
@@ -214,6 +215,33 @@ function renderMoonDirections({ moon, sun, label }) {
   `;
 }
 
+function renderElection(positions) {
+  const moon = positions.moon;
+  const result = electionSnapshot(positions);
+  const rows = [
+    ['ထူးခြားနက္ခတ် ၁၁ လုံး', moon.star28.name, result.listed ? 'စာရင်းဝင်' : 'စာရင်းမဝင်'],
+    ['ရိတ္တာတီထိ', (result.tithi <= 15 ? 'လဆန်း ' : 'လဆုတ် ') + myanmarDigits((result.tithi - 1) % 15 + 1), result.rikta ? 'ရိတ္တာ' : 'ရိတ္တာမဟုတ်'],
+    ['ပါပဂြိုဟ် စီး / ထွင်း', result.contacts.filter(({ planet }) => !planet.benefic).map(({ planet, type, pada }) => planet.name + ' ' + type + ' · ' + myanmarDigits(pada) + ' ပါဒ်').join('၊ ') || 'လက်ရှိ မတွေ့', result.malefic ? 'ကျမ်းအရ ရှောင်ရန်' : 'အနီးကပ်အချိန်ပါ စစ်ရန်'],
+    ['သောမဂြိုဟ် စီး / ထွင်းနှင့် ပထမပါဒ်', PADA_NAMES[moon.pada28], result.beneficFirstPada ? 'ကောင်းမှုအခါအတွက် ကျမ်းအရ ရှောင်ရန်' : 'လက်ရှိ တိုက်ဆိုင်မှုမရှိ']
+  ];
+  return `
+    <section class="entry">
+      <h3>သတ္တသလာကစက်အရ အခါရွေးနည်း</h3>
+      <p class="hint">ရွေးထားသော ကောဇာအချိန်ကို ကျမ်းပါ စည်းကမ်းများနှင့် တိုက်စစ်ထားသည်။</p>
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th scope="col">စစ်ဆေးချက်</th><th scope="col">ကောဇာအခြေအနေ</th><th scope="col">ရလဒ်</th></tr></thead>
+        <tbody>${rows.map(([label, value, status]) => `<tr><th scope="row">${label}</th><td>${esc(value)}</td><td>${status}</td></tr>`).join('')}</tbody>
+      </table></div>
+      <details class="guide-details">
+        <summary>ထူးခြားနက္ခတ် ၁၁ လုံးနှင့် ထပ်မံစစ်ရန်</summary>
+        <p>${electionStars.map(star => esc(star.name)).join('၊ ')}။</p>
+        <p>ကျမ်းအရ သောမနေ့ဖြစ်ခြင်း၊ စန်းအားပြည့်မီခြင်း၊ နတ်သတ်နက္ခတ်နှင့် ပါပဂြိုဟ် စီးပြီးစ၊ စီးဆဲ၊ စီးတော့မည့် အခြေအနေတို့ကိုပါ စစ်ရန်လိုသည်။ ရွေးထားသည့်အခါကို စိုးမိုးဂြိုဟ်စနစ်နှင့် ညှိနိုင်ပြီး မူလဇာတာ၏ ဂြိုဟ်စီး၊ အထွင်းကို မိမိလိုက်နာသည့်မူအရ ထည့်စဉ်းစားနိုင်သည်။</p>
+        <p>ပါပဂြိုဟ် စီးထား၊ ထွင်းထားသော နက္ခတ်ကို ပယ်ရန် ကျမ်းက ဖော်ပြသည်။ မဖြစ်မနေ အသုံးပြုရပါက ထိခိုက်သည့်ပါဒ်ကို ရှောင်ရန် ညွှန်းထားသည်။</p>
+      </details>
+    </section>
+  `;
+}
+
 // ---------- FULL REPORT RENDERER (Transit or Natal + Transit) ----------
 function renderFullReport({ transitData, natalData = null, selectedJanmaIdx27 = null, profileName = '' }) {
   const { positions } = transitData;
@@ -281,6 +309,8 @@ function renderFullReport({ transitData, natalData = null, selectedJanmaIdx27 = 
     ${renderMoonDirections({ moon: moonPos.star28, sun: positions.sun.star28, label: 'ကောဇာ' })}
     ${natalData ? renderMoonDirections({ moon: natalData.positions.moon.star28, sun: natalData.positions.sun.star28, label: 'မူလ' }) : ''}
   </div>`;
+
+  html += renderElection(positions);
 
   // Highlight Cards when Janma Nakshatra is known
   if (janmaStar28 && janmaSys1) {
