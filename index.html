@@ -82,6 +82,9 @@
         <label class="field">ကောဇာ စစ်ဆေးလိုသည့် ရက်နှင့်အချိန် (မထည့်လျှင် လက်ရှိအချိန်)
           <input id="natal-transit-dt" type="datetime-local" step="1">
         </label>
+        <label class="field" id="transit-city-field">ရာဟု နေထွက်၊ နေဝင် တွက်မည့်မြို့
+          <select id="natal-transit-city"><option value="">မွေးဖွားရာမြို့ သုံးမည်</option></select>
+        </label>
         <div class="wish-actions">
           <button type="submit" class="janma-submit"><span aria-hidden="true">✦</span> စက်တွက်မည်</button>
           <button type="button" id="natal-save-btn" class="akha-edit">ဇာတာသိမ်းမည်</button>
@@ -100,36 +103,6 @@
       <div id="tithi-result-guide" hidden></div>
     </section>
 
-    <!-- Tab 3: Rahu Directions (Satta Salaka Rahu + 4 Standalone Divisions + Separate Month/Weekday System) -->
-    <section id="panel-rahu" hidden>
-      <form id="rahu-form" class="panel controls">
-        <h2>ရာဟု အရပ်မျက်နှာ တွက်ရန် (စနစ် ၃ မျိုး)</h2>
-        <div class="form-grid-2">
-          <label class="field">ကြည့်လိုသည့် ရက်နှင့် အချိန် (မြန်မာစံတော်ချိန်)
-            <input id="rahu-datetime" type="datetime-local" step="1" required>
-          </label>
-          <label class="field">တည်နေရာမြို့ (နေထွက်/နေဝင် တွက်ရန်)
-            <select id="rahu-city"></select>
-          </label>
-        </div>
-        <div class="form-grid-2">
-          <label class="field">မူလတနင်္ဂနွေ ရာသီ (ရွေးချယ်နိုင်သည် — ရာသီရာဟု ညှိနှိုင်းရန်)
-            <select id="rahu-natal-sun-rashi"></select>
-          </label>
-          <label class="field">မိမိ ဇနမနက္ခတ် (ရွေးချယ်နိုင်သည် — ပထမစနစ် ဘောင်စစ်ရန်)
-            <select id="rahu-janma-star"></select>
-          </label>
-        </div>
-        <div class="wish-actions">
-          <button type="submit" class="janma-submit"><span aria-hidden="true">✦</span> ရာဟု အရပ်မျက်နှာ တွက်မည်</button>
-          <button type="button" id="rahu-now-btn" class="akha-edit">လက်ရှိအချိန် ပြန်ကြည့်မည်</button>
-        </div>
-        <p id="rahu-error" class="error-msg" role="status"></p>
-      </form>
-      <div id="rahu-output" aria-live="polite"></div>
-    </section>
-
-    <!-- Tab 4: Quick Manual Mode -->
     <section id="panel-manual" hidden>
       <form id="manual-form" class="panel controls">
         <h2>နက္ခတ်ကိုယ်တိုင်ရွေး၍ စစ်ဆေးရန်</h2>
